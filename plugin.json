@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "work-relay",
+  "version": "0.1.0",
+  "description": "用共享记录明确目标、安排分工、交接进度和复核成果。适合个人、团队和人机协作。"
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work Relay · 办公协作"
+  short_description: "把会议跟进、资料整理和报告交付拆成可交接、可复核的工作"
+  default_prompt: "用 $work-relay 核对手头的任务与交付记录，告诉我谁在跟进、还缺什么、下一步怎么做。"
