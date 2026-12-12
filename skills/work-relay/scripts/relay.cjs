@@ -14,6 +14,8 @@ const Relay = (() => {
     'owner',
     'base',
     'verify',
+    'version',
+    'publicEvidence',
     'due',
     'proof',
     'criteria',
@@ -127,7 +129,17 @@ const Relay = (() => {
           }),
         ),
       ]
-      const n = { id, name, state, needs: [...needs], verdict, writes }
+      const verified = item.verified ?? []
+      if (!Array.isArray(verified)) throw Error(name + ' 的 verified 应为已验范围数组')
+      const n = {
+        id,
+        name,
+        state,
+        needs: [...needs],
+        verdict,
+        writes,
+        verified: [...new Set(verified.map((v) => required(v, 'verified')))],
+      }
       for (const f of fields) n[f] = text(item[f], f)
       if (n.updated && parseDate(n.updated) === null) throw Error('updated 需要 YYYY-MM-DD 日期')
       parseDate(n.due)
@@ -284,7 +296,7 @@ const Relay = (() => {
         continue
       }
       if (!eq(n, old)) changed.add(n.id)
-      if (['name', 'needs', 'criteria', 'base', 'verify'].some((k) => !eq(n[k], old[k]))) {
+      if (['name', 'needs', 'criteria', 'base', 'verify', 'version'].some((k) => !eq(n[k], old[k]))) {
         direct.add(n.id)
         roots.add(n.id)
       }
@@ -299,7 +311,8 @@ const Relay = (() => {
         (n.proof !== old.proof ||
           n.output !== old.output ||
           n.reviewer !== old.reviewer ||
-          n.verdict !== old.verdict)
+          n.verdict !== old.verdict ||
+          !eq(n.verified, old.verified))
       )
         direct.add(n.id)
       if (
@@ -450,6 +463,9 @@ const Relay = (() => {
         [
           ['负责人', n.owner],
           ['代码基线', n.base],
+          ['采用需求版本', n.version],
+          ['已验范围', n.verified.join('、')],
+          ['对外验证摘要', n.publicEvidence],
           ['当前独占文件', n.writes.join('、')],
           ['验证命令', n.verify],
           ['约定时间', n.due],

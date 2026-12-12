@@ -4,7 +4,7 @@
 
 当后端在改接口、前端在联调、测试在复现问题时，你仍然可以留在规划对话里讨论下一条需求。两个对话通过仓库里的需求卡、开发看板和工程回执交换信息，你不用在两边复制提示词和测试日志。
 
-[下载 Skill](https://github.com/Charhork/work-relay/releases/download/v0.3.0/work-relay-skill-0.3.0.zip) · [两个对话怎么开](#两个对话怎么开) · [下载离线开发图谱](https://github.com/Charhork/work-relay/releases/download/v0.3.0/work-relay-0.3.0.html)
+[查看项目功能进度 · HTML](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-project-0.4.0.html) · [下载 Skill](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-skill-0.4.0.zip) · [两个对话怎么开](#两个对话怎么开) · [开发任务依赖图](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-0.4.0.html)
 
 ## 架构与工作原理
 
@@ -35,9 +35,17 @@ flowchart TB
 - **并行前先划清写入范围。** B 指定共享接口的唯一写入方。其他 Agent 可以用约定的响应样例推进前端或测试，减少同时修改同一文件的机会。
 - **工程通过和需求通过各有依据。** B 能证明接口测试通过。A 还要看真实页面是否调用了这个接口、异常路径是否符合原约定。缺少证据时，任务保留待验状态。
 
+## 项目功能进度
+
+[下载并打开功能进度图](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-project-0.4.0.html)。从中心项目沿分支查看模块，每项功能旁边都有当前状态。点击功能可看[已验范围和剩余缺口](docs/project-reader.png)。
+
+[![Work Relay 功能进度。中心项目连接六个模块，每个模块列出功能名称与当前状态。](docs/project-map.png)](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-project-0.4.0.html)
+
+下载版是离线快照。需要跟随进度更新时，规划对话维护[模块和功能目录](skills/work-relay/examples/project/project.json)，派发对话更新[开发记录](skills/work-relay/examples/project/work-relay.json)。本机预览每 3 秒读取这两份文件，按任务编号、版本和已验范围汇总进度。[接入自己的项目](skills/work-relay/references/project.md)
+
 ## 两个对话怎么开
 
-把解压后的 `work-relay` 放进目标项目的 `.agents/skills/`，确认存在 `.agents/skills/work-relay/SKILL.md`。也可以只用[开发协作模板](https://github.com/Charhork/work-relay/releases/download/v0.3.0/work-relay-templates-0.3.0.zip)，让两个对话都读[协作约定](skills/work-relay/assets/开发协作/协作约定.md)。
+把解压后的 `work-relay` 放进目标项目的 `.agents/skills/`，确认存在 `.agents/skills/work-relay/SKILL.md`。也可以只用[开发协作模板](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-templates-0.4.0.zip)，让两个对话都读[协作约定](skills/work-relay/assets/开发协作/协作约定.md)。
 
 ### 第一个对话 · 规划
 
@@ -74,7 +82,7 @@ flowchart TB
 
 [验证快照](docs/release-check.json) · [规则测试](tests/relay.test.cjs) · [浏览器实测](tests/browser.py)
 
-## 图谱如何实现
+## 开发任务依赖图
 
 两个对话只靠 Markdown 就能协作。需要查看依赖和改动影响时，B 把当前看板整理成[结构化记录](skills/work-relay/references/map.md)。[生成器](skills/work-relay/scripts/render.cjs)把数据、规则和页面打包成一个离线 HTML，同时输出 JSON、Markdown 与交接摘要。
 
@@ -90,10 +98,11 @@ flowchart TB
 ```sh
 node skills/work-relay/scripts/render.cjs --examples demo
 node skills/work-relay/scripts/render.cjs docs/release-check.json release-example
-node --test tests/relay.test.cjs
+node --test tests/*.test.cjs
+node skills/work-relay/scripts/project.cjs skills/work-relay/examples/project/project.json skills/work-relay/examples/project/work-relay.json --live
 ```
 
-浏览器测试另需 Python、Playwright 和 Chromium。已有 Chrome 时可运行 `python3 tests/browser.py --channel chrome`。增加 `--screenshots` 可刷新本页两张截图。
+最后一条命令启动本机同步预览，按 Ctrl+C 停止。浏览器测试另需 Python、Playwright 和 Chromium。已有 Chrome 时可运行 `python3 tests/browser.py --channel chrome`。项目功能图另用 `python3 tests/project_browser.py --channel chrome` 验证。追加 `--screenshots` 可刷新截图。
 
 </details>
 

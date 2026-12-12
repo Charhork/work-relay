@@ -1,0 +1,260 @@
+{
+  "title": "Work Relay · 功能验证",
+  "purpose": "以实际验证范围核对项目功能。",
+  "place": "Charhork/work-relay",
+  "revision": 2,
+  "items": [
+    {
+      "id": "P1",
+      "name": "明确需求",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "可开发与待讨论分开",
+      "proof": "两次对话在分页演练中均保留了未定范围。",
+      "verified": [
+        "可开发与待讨论分开"
+      ],
+      "publicEvidence": "两次对话在分页演练中均保留了未定范围。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "P2",
+      "name": "修订需求",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "保留原编号和版本差异",
+      "proof": "分页案例能从当前记录追溯第一版的末页规则。",
+      "verified": [
+        "保留原编号和版本差异"
+      ],
+      "publicEvidence": "分页案例能从当前记录追溯第一版的末页规则。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "P3",
+      "name": "需求复验",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "识别未验用户路径",
+      "proof": "规划对话识别出旧回执缺少浏览器联验。",
+      "verified": [
+        "识别未验用户路径"
+      ],
+      "publicEvidence": "规划对话识别出旧回执缺少浏览器联验。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "D1",
+      "name": "主动接单",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "按版本接续已有任务",
+      "proof": "独立演练识别了未释放的接口文件和需要接续的新版要求。",
+      "verified": [
+        "按版本接续已有任务"
+      ],
+      "publicEvidence": "独立演练识别了未释放的接口文件和需要接续的新版要求。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "D2",
+      "name": "并行拆分",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "互不依赖的工作可以继续",
+      "proof": "分页案例验证了接口待确认时，列表分支仍可推进。",
+      "verified": [
+        "互不依赖的工作可以继续"
+      ],
+      "publicEvidence": "分页案例验证了接口待确认时，列表分支仍可推进。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "D3",
+      "name": "工程回执",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "复核范围可追溯",
+      "proof": "发布前的验证记录区分了本地检查和远端发布。",
+      "verified": [
+        "复核范围可追溯"
+      ],
+      "publicEvidence": "发布前的验证记录区分了本地检查和远端发布。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "C1",
+      "name": "文件归属",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "冲突提示与显式释放",
+      "proof": "同一路由文件的两条记录都收到提醒，释放一方后冲突解除。",
+      "verified": [
+        "冲突提示与显式释放"
+      ],
+      "publicEvidence": "同一路由文件的两条记录都收到提醒，释放一方后冲突解除。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "C2",
+      "name": "任务依赖",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "按前置任务判断阻塞",
+      "proof": "乱序、多分支和无效循环均已分别检查。",
+      "verified": [
+        "按前置任务判断阻塞"
+      ],
+      "publicEvidence": "乱序、多分支和无效循环均已分别检查。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "C3",
+      "name": "影响分析",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "只重查受影响的分支",
+      "proof": "目标局部修订时，未受影响的分支保留原有结论。",
+      "verified": [
+        "只重查受影响的分支"
+      ],
+      "publicEvidence": "目标局部修订时，未受影响的分支保留原有结论。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "Q1",
+      "name": "完成条件",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "缺少依据不计入完成",
+      "proof": "规则测试覆盖缺失证据和明确退回。",
+      "verified": [
+        "缺少依据不计入完成"
+      ],
+      "publicEvidence": "规则测试覆盖缺失证据和明确退回。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "Q2",
+      "name": "区分自测",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "同一人只计自查",
+      "proof": "同人复核时出现自查提示。",
+      "verified": [
+        "同一人只计自查"
+      ],
+      "publicEvidence": "同人复核时出现自查提示。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "Q3",
+      "name": "自动巡检",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "日期和责任缺口检查",
+      "proof": "已验证完整日期、文字日期和等待七天的边界。",
+      "verified": [
+        "日期和责任缺口检查"
+      ],
+      "publicEvidence": "已验证完整日期、文字日期和等待七天的边界。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "V1",
+      "name": "切换视角",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "角色和负责人筛选",
+      "proof": "离线测试核实了规划与派发两种筛选结果。",
+      "verified": [
+        "角色和负责人筛选"
+      ],
+      "publicEvidence": "离线测试核实了规划与派发两种筛选结果。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "V2",
+      "name": "历史快照",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "按版本恢复历史",
+      "proof": "已验证初版 JSON 回读与最新记录同时保留。",
+      "verified": [
+        "按版本恢复历史"
+      ],
+      "publicEvidence": "已验证初版 JSON 回读与最新记录同时保留。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "V3",
+      "name": "跨工具接续",
+      "owner": "Work Relay",
+      "version": "v0.3",
+      "state": "done",
+      "criteria": "文件导出与回读",
+      "proof": "本地文件往返已验证，跨客户端的实际接续仍需复核。",
+      "verified": [
+        "文件导出与回读"
+      ],
+      "publicEvidence": "本地文件往返已验证，跨客户端的实际接续仍需复核。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "M1",
+      "name": "模块全景",
+      "owner": "Work Relay",
+      "version": "v0.4",
+      "state": "done",
+      "criteria": "模块和功能导航",
+      "proof": "可在全景与模块间逐层浏览。",
+      "verified": [
+        "模块和功能导航"
+      ],
+      "publicEvidence": "可在全景与模块间逐层浏览。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "M2",
+      "name": "分屏阅读",
+      "owner": "Work Relay",
+      "version": "v0.4",
+      "state": "done",
+      "criteria": "分屏与阅读联动",
+      "proof": "同一功能可在图谱、分屏和阅读之间切换。",
+      "verified": [
+        "分屏与阅读联动"
+      ],
+      "publicEvidence": "同一功能可在图谱、分屏和阅读之间切换。",
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "M3",
+      "name": "进度同步",
+      "owner": "Work Relay",
+      "version": "v0.4",
+      "state": "done",
+      "criteria": "更新后保留当前位置",
+      "proof": "本机同步由服务读取两份记录，离线文件保留快照时间。",
+      "verified": [
+        "更新后保留当前位置"
+      ],
+      "publicEvidence": "本机同步由服务读取两份记录，离线文件保留快照时间。",
+      "updated": "2026-12-12"
+    }
+  ]
+}

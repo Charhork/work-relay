@@ -1,5 +1,7 @@
 # 从开发看板生成依赖图
 
+查看整个产品的模块和功能请用[项目图谱](project.md)。两张图共用开发记录，开发图谱包含内部细节。
+
 派发对话维护一个仓库的当前开发记录。规划对话从需求卡提供编号、版本、验收条件和复验结论。已有看板就沿用，图谱是它的可视化快照。若用 JSON 作看板，派发方统一合入变更，其他会话只回传各自的结果。
 
 ## 输入示例
@@ -27,7 +29,7 @@ node scripts/render.cjs examples/pagination.json demo-v1
 node scripts/render.cjs --examples demos
 ```
 
-第一条输出 `work-relay.html`、`work-relay.json`、`work-relay.md` 和 `handoff.txt`。第二条生成带三个案例的离线 HTML。输出目录有同名文件时停止，保留原成果。
+第一条输出 `work-relay.html`、`work-relay.json`、`work-relay.md` 和 `handoff.txt`。第二条分别生成三个开发案例的任务图，以及 Work Relay 项目自身的用户图谱。输出目录有同名文件时停止，保留原成果。
 
 将最新的 `work-relay.json` 复制为草稿，仅修改发生变化的事实，保留编号和原 `revision`。下例假设修改只影响服务端，`T2` 沿用分页案例中的编号。
 
@@ -50,6 +52,7 @@ node scripts/render.cjs draft.json demo-v2 --previous demo-v1/work-relay.json --
 | `needs` | 前置编号数组。只记录真正阻止实施或验收的依赖。禁止环、未知编号和重复引用。 |
 | `owner`、`base` | 唯一写入方和分支、提交或可复现快照。尚未确认接手时用 `offered`。 |
 | `writes` | 当前独占文件的仓库相对路径数组。每个路径对应一个文件。交还后显式移除，已改文件留在 `output`。 |
+| `version`、`verified`、`publicEvidence` | 对应的需求版本、已验范围文字数组、可公开的验证摘要。需要用户图谱时填写，公开摘要不得含内部日志。 |
 | `state` | `todo` 待开始、`offered` 待接手、`accepted` 已接手、`doing` 进行中、`wait` 待确认、`review` 待复核、`done` 已完成。受阻与待复查由程序推导。 |
 | `criteria`、`verify`、`proof` | 验收条件、可复验命令、该版本的真实结果及未验范围。命令作为文字显示，不会被图谱执行。 |
 | `output`、`delivery`、`next` | 改动位置及产物、实际合入与发布状态、下一步。 |

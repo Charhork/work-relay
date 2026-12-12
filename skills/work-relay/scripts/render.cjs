@@ -19,7 +19,7 @@ function main(args) {
     throw Error('用法：node render.cjs 任务.json 输出目录 [--previous 旧版.json --reason 变更说明]')
   const opt = {}
   for (let i = 0; i < rest.length; i += 2) {
-    if (!['--previous', '--reason', '--ack', '--scope'].includes(rest[i]) || !rest[i + 1])
+    if (!['--previous', '--reason', '--ack', '--scope', '--project'].includes(rest[i]) || !rest[i + 1])
       throw Error('参数或取值不完整')
     opt[rest[i]] = rest[i + 1]
   }
@@ -44,11 +44,22 @@ function main(args) {
         }),
       ]
     } else {
-      if (rest.length) throw Error('更新记录时需要 --previous')
+      if (Object.keys(opt).some((k) => k !== '--project')) throw Error('更新记录时需要 --previous')
       docs = [Relay.read(raw)]
     }
   }
   const files = { 'work-relay.html': page(docs) }
+  if (opt['--project'] || input === '--examples') {
+    const Project = require('./project.cjs')
+    const overview =
+      input === '--examples'
+        ? Project.readPair(
+            path.join(__dirname, '../examples/project/project.json'),
+            path.join(__dirname, '../examples/project/work-relay.json'),
+          )
+        : Project.summarize(load(opt['--project']), docs[0])
+    files['project.html'] = Project.page(overview)
+  }
   if (input !== '--examples') {
     const doc = docs[0],
       g = Relay.analyze(doc)
@@ -63,6 +74,7 @@ function main(args) {
   for (const name of Object.keys(files))
     if (existsSync(path.join(dest, name))) throw Error(name + ' 已存在，请使用新的输出目录。')
   for (const [name, body] of Object.entries(files)) writeFileSync(path.join(dest, name), body, { flag: 'wx' })
+  if (files['project.html']) console.log(path.resolve(dest, 'project.html'))
   console.log(path.resolve(dest, 'work-relay.html'))
 }
 if (require.main === module) {

@@ -139,6 +139,17 @@
         <details id="more">
           <summary>依赖、改动与复核</summary>
           <div id="needs" class="choices"></div>
+          <label>采用需求版本<input id="version" placeholder="如 v2，对应项目图谱中的需求版本" /></label>
+          <label
+            >已验范围<textarea
+              id="verified"
+              rows="2"
+              placeholder="每行一项，与功能目录的验收范围完全一致"
+            ></textarea>
+          </label>
+          <label
+            >对外验证摘要<input id="publicEvidence" placeholder="显示在项目图谱，请勿包含内部资料"
+          /></label>
           <label>改动与产物<input id="output" /></label>
           <div class="pair">
             <label>复核人<input id="reviewer" /></label><label>复核意见<input id="review" /></label>

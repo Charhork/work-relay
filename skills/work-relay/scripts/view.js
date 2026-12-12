@@ -280,6 +280,9 @@ function detail(affected) {
     ['代码基线', n.base],
     ['当前独占', n.writes.join('、')],
     ['验证命令', n.verify],
+    ['需求版本', n.version],
+    ['已验范围', n.verified.join('、')],
+    ['对外验证摘要', n.publicEvidence],
     ['验收条件', n.criteria],
     ['位置', n.output || doc.place],
     [n.reviewer && n.owner === n.reviewer ? '自查人' : '复核人', n.reviewer],
@@ -500,6 +503,8 @@ const editable = {
   owner: 'owner',
   base: 'base',
   verify: 'verify',
+  version: 'version',
+  publicEvidence: 'publicEvidence',
   due: 'due',
   criteria: 'criteria',
   proof: 'proof',
@@ -515,6 +520,7 @@ function edit(add) {
   const n = add ? { state: 'todo', needs: [] } : item(chosen)
   $('editTitle').textContent = add ? '新增事项' : '更新事项 · ' + chosen
   for (const [id, k] of Object.entries(editable)) $(id).value = n[k] || ''
+  $('verified').value = (n.verified || []).join('\n')
   $('writes').value = (n.writes || []).join('\n')
   $('state').innerHTML = Object.entries(states)
     .map(([k, v]) => option(k, v))
@@ -546,6 +552,10 @@ $('editForm').onsubmit = (e) => {
       id = 'T' + k
     }
     const n = { ...(adding ? {} : item(id)), id, state: $('state').value, needs: checked('needs') }
+    n.verified = $('verified')
+      .value.split('\n')
+      .map((v) => v.trim())
+      .filter(Boolean)
     n.writes = $('writes')
       .value.split('\n')
       .map((v) => v.trim())
@@ -737,6 +747,9 @@ $('history').onclick = () => {
           base: '代码基线',
           writes: '独占文件',
           verify: '验证命令',
+          version: '需求版本',
+          verified: '已验范围',
+          publicEvidence: '对外验证摘要',
           due: '时间',
           criteria: '完成条件',
           next: '下一步',
