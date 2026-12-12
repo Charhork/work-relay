@@ -83,6 +83,7 @@ function linkFeature(f, g, linked) {
     name: required(f.name, '功能名称'),
     description: required(f.description, '功能说明'),
     entry: f.entry ? required(f.entry, '使用入口') : '',
+    decision: f.decision ? required(f.decision, '公开决策') : '',
     tasks,
     status: featureState(
       tasks.map((t) => t.status),

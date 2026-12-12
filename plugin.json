@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "work-relay",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "面向编码 Agent 的双对话协作。规划对话维护需求和验收条件，派发对话主动接单、协调文件归属、实现并验证代码。按项目、模块和功能查看开发进度。"
 }

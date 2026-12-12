@@ -345,6 +345,20 @@
         white-space: nowrap;
         flex-shrink: 0;
       }
+      .state.implemented {
+        color: #217265;
+      }
+      .state.implemented:before {
+        background: #279b8c;
+      }
+      .state.rework,
+      .state.experimental {
+        color: #a85a22;
+      }
+      .state.rework:before,
+      .state.experimental:before {
+        background: #e39542;
+      }
       .state.done {
         color: var(--green);
       }
@@ -1288,6 +1302,276 @@
           flex-wrap: wrap;
         }
       }
+      .sideTabs {
+        display: flex;
+        align-items: center;
+        gap: 19px;
+        border-bottom: 1px solid var(--line);
+        margin: 0 0 16px;
+      }
+      .sideTabs button {
+        padding: 4px 0 11px;
+        font-size: 14px;
+        color: #606a80;
+        font-weight: 550;
+        border-bottom: 2px solid transparent;
+      }
+      .sideTabs button[aria-pressed='true'] {
+        color: var(--brand);
+        border-bottom-color: var(--brand);
+      }
+      .sideTabs button:last-child {
+        margin-left: auto;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .moduleTree button {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        text-align: left;
+        padding: 14px 0;
+        border-top: 1px solid var(--line);
+        width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .moduleTree .line {
+        gap: 10px;
+      }
+      .moduleTree button small {
+        font-size: 13px;
+        color: #5b687d;
+      }
+      .moduleTree button:hover b {
+        color: var(--brand);
+      }
+      .updates {
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+      }
+      .updates .line {
+        gap: 7px;
+      }
+      .decision {
+        padding: 12px 14px;
+        font-size: 13px;
+        color: #47436c;
+        background: #f4f3ff;
+        border-radius: 9px;
+        margin-top: 12px;
+      }
+      .sideBack {
+        color: var(--brand);
+        font-size: 13px;
+        justify-content: flex-start;
+        margin: 0 0 10px;
+      }
+      .sideBack svg {
+        width: 14px;
+      }
+      #content {
+        scrollbar-gutter: auto;
+      }
+      #work.split #content {
+        padding: 16px 22px 24px;
+      }
+      @media (max-width: 490px) {
+        .sideTabs {
+          gap: 14px;
+        }
+        .sideTabs button {
+          font-size: 13px;
+        }
+        #work.split #content {
+          padding: 12px 15px;
+        }
+      }
+
+      #map {
+        position: relative;
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+      }
+      #work.map #map,
+      #work.split #map {
+        height: clamp(530px, calc(100svh - 263px), 1024px);
+        min-height: 0;
+        max-height: none;
+        overflow: hidden;
+      }
+      #work {
+        min-height: 0;
+      }
+      #map.dragging,
+      #map.dragging * {
+        cursor: grabbing !important;
+      }
+      #map .network {
+        width: 100%;
+        min-height: 100%;
+        transform-origin: 0 0;
+      }
+      #map .projectOpen {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .focusHub h3 {
+        margin: 14px 0 2px;
+      }
+      .zoom {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        z-index: 4;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px #1f254315;
+        border: 1px solid var(--line);
+        padding: 3px;
+      }
+      .zoom button {
+        min-width: 31px;
+        padding: 0 6px;
+        border-radius: 6px;
+        min-height: 30px;
+        font-size: 18px;
+      }
+      .zoom button:hover {
+        background: var(--soft);
+      }
+      .zoom #scale {
+        font-size: 12px;
+        min-width: 53px;
+        font-variant-numeric: tabular-nums;
+      }
+      .network .leaf {
+        padding: 4px 7px;
+      }
+      .leaf .functionRow {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        min-height: 56px;
+        padding: 10px;
+      }
+      .leaf b {
+        font-size: 13px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .network.dense .groups {
+        gap: 9px;
+      }
+      .network.dense {
+        padding: 13px 4cqw;
+      }
+      .network.dense .module {
+        padding: 10px 14px;
+        border-radius: 12px;
+      }
+      .network.dense .functionList {
+        display: none;
+      }
+      .network.dense .moduleOpen {
+        gap: 2px;
+      }
+      .network.dense .tile {
+        height: 25px;
+        width: 25px;
+      }
+      .network.dense .modName {
+        font-size: 15px;
+      }
+      .network.dense .subCount {
+        display: flex;
+        font-size: 12px;
+        gap: 10px;
+        align-items: center;
+        color: var(--muted);
+        margin-left: 35px;
+        line-height: 1.4;
+      }
+      .network.dense .num {
+        font-size: 12px;
+      }
+      .network.dense .subCount b {
+        font-weight: 550;
+        color: var(--tone);
+        white-space: nowrap;
+      }
+      .network .rootActive {
+        text-align: left;
+      }
+      .featureButton b {
+        overflow-wrap: anywhere;
+      }
+      .historyNote {
+        font-size: 12px;
+        color: #647084;
+      }
+      @container (min-width:660px) {
+        .network.focused:not(.single) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(140px, 19cqw) minmax(0, 1fr);
+          gap: 5cqw;
+          align-content: center;
+          align-items: center;
+          padding: 24px 2cqw;
+        }
+        .network.focused .groups {
+          gap: 14px;
+          align-self: center;
+        }
+        .network.focused:not(.single) > .groups:nth-of-type(2) {
+          grid-area: 1/1;
+        }
+        .network.focused:not(.single) > .groups:nth-of-type(3) {
+          grid-area: 1/3;
+        }
+        .network.focused:not(.single) > .hub {
+          grid-area: 1/2;
+          flex-direction: column;
+          text-align: center;
+          justify-content: center;
+          gap: 5px;
+          padding: 18px 10px;
+        }
+        .network.focused #connectors {
+          display: block;
+        }
+        .network.focused .remaining {
+          display: flex;
+        }
+      }
+      @container (max-width:900px) {
+        .network .projectOpen {
+          flex-direction: row !important;
+          gap: 13px !important;
+        }
+        .network.dense .meter {
+          display: none;
+        }
+        .network.dense .module {
+          padding: 10px;
+        }
+      }
+      @media (max-width: 940px) {
+        #work.split #map {
+          height: 550px;
+        }
+        #map {
+          touch-action: none;
+        }
+        #map .zoom {
+          bottom: 7px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1313,7 +1597,12 @@
         </nav>
         <div class="actions">
           <div class="search">
-            <input type="search" id="search" aria-label="搜索模块或功能" placeholder="搜索模块或功能" />
+            <input
+              type="search"
+              id="search"
+              aria-label="搜索模块或功能"
+              placeholder="搜索模块、功能或任务编号"
+            />
             <div id="results" hidden></div>
           </div>
           <button class="button" id="export" aria-label="保存快照" title="保存当前项目图谱为离线 HTML">
@@ -1372,6 +1661,8 @@
         mode = 'map',
         moduleId = '',
         featureId = '',
+        panel = 'details',
+        lastFilter = 'all',
         local = false,
         filter = 'all',
         leftClosed = false,
@@ -1408,6 +1699,9 @@
       const icon = (k) =>
         '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[k] + '"/></svg>'
       const labels = {
+        implemented: '已实现',
+        experimental: '试验中',
+        rework: '返工中',
         done: '已完成',
         doing: '开发中',
         review: '待验收',
@@ -1461,11 +1755,15 @@
         $('sync').className = 'sync' + (failed ? ' error' : live ? ' ok' : '')
         $('sync').textContent =
           (failed ? '同步中断 · 上次 ' : live ? '已同步 · ' : '离线快照 · ') + time(last)
+        if (model.progressLabel)
+          document.querySelector('.caption span').textContent =
+            '实现进度包含已实现与已完成项，具体范围见功能详情。'
         if (!live)
           $('sync').title = '此文件是离线快照。需用当前功能目录和开发记录重新生成，或开启本机同步模式。'
       }
-      function route(m, f, view) {
+      function route(m, f, view, section = 'details') {
         const search = new URLSearchParams({ view })
+        if (section !== 'details') search.set('panel', section)
         if (m) search.set('module', m.id)
         if (f) search.set('feature', f.id)
         const hash = '#' + search
@@ -1475,16 +1773,17 @@
       function parseRoute() {
         const q = new URLSearchParams(location.hash.slice(1))
         mode = ['split', 'read'].includes(q.get('view')) ? q.get('view') : 'map'
+        panel = q.get('panel') || 'details'
         moduleId = q.get('module') || ''
         featureId = q.get('feature') || ''
-        if (mode === 'map') local = false
+        local = mode === 'split' && panel !== 'root' && q.get('focus') !== 'all'
         render()
         if (mode !== 'map' && narrow()) $('work').scrollIntoView({ block: 'start' })
       }
       function hub() {
         const pct = ratio(model.passed, model.total)
         return (
-          '<div class="hub"><div><h3>' +
+          '<div class="hub"><button class="projectOpen" data-panel="root" aria-label="查看项目模块"><div><h3>' +
           E(model.title) +
           '</h3><p>' +
           model.modules.length +
@@ -1494,11 +1793,15 @@
           pct +
           ' 100"/></svg><b>' +
           (model.total ? pct + '%' : '—') +
-          '</b><small>完成进度</small></div><span class="muted">' +
+          '</b><small>' +
+          (model.progressLabel ? '实现进度' : '完成进度') +
+          '</small></div><span class="muted">' +
           model.passed +
           ' / ' +
           model.total +
-          ' 项已完成</span><button class="remaining" data-toggle="pending">' +
+          ' 项' +
+          E(model.progressLabel || '已完成') +
+          '</span></button><button class="remaining" data-toggle="pending">' +
           (filter !== 'all' ? '显示全部模块' : '只看未完成') +
           icon('right') +
           '</button></div>'
@@ -1507,6 +1810,7 @@
       const categories = {
         all: '全部',
         done: '已完成',
+        implemented: '已实现',
         doing: '开发中',
         review: '待验收',
         block: '受阻',
@@ -1514,7 +1818,8 @@
         other: '待核对',
       }
       function bucket(status) {
-        if (status === 'done' || status === 'block' || status === 'doing') return status
+        if (['done', 'block', 'doing', 'implemented'].includes(status)) return status
+        if (['experimental', 'rework'].includes(status)) return 'doing'
         if (['partial', 'review', 'check'].includes(status)) return 'review'
         if (['planned', 'accepted', 'todo', 'offered'].includes(status)) return 'todo'
         return 'other'
@@ -1530,7 +1835,7 @@
             counts[key] = (counts[key] || 0) + 1
           }
         return Object.entries(categories)
-          .filter(([key]) => key !== 'other' || counts.other || key === filter)
+          .filter(([key]) => !['other', 'implemented'].includes(key) || counts[key] || key === filter)
           .map(
             ([key, label]) =>
               '<button data-status="' +
@@ -1547,7 +1852,160 @@
           )
           .join('')
       }
+      const cameras = new Map()
+      let camera,
+        drag = null,
+        suppressClick = false
+      function bounds() {
+        const root = $('map').querySelector('.network')
+        if (!root) return
+        const container = $('map')
+        return { root, container, w: container.clientWidth, h: container.clientHeight }
+      }
+      function placeCamera() {
+        const area = bounds()
+        if (!area || !camera) return
+        const { root, w, h } = area
+        const k = camera.scale
+        root.style.transform =
+          'translate(' +
+          (w / 2 + camera.x - (root.offsetWidth * k) / 2) +
+          'px,' +
+          (h / 2 + camera.y - (root.offsetHeight * k) / 2) +
+          'px) scale(' +
+          k +
+          ')'
+        $('scale').textContent = Math.round(k * 100) + '%'
+      }
+      function fit() {
+        const { root, w, h } = bounds()
+        camera.x = 0
+        camera.y = 0
+        camera.auto = true
+        camera.scale = Math.min(1, w / root.offsetWidth, h / root.offsetHeight)
+        if (w < 650 && camera.scale < 0.84) {
+          camera.scale = 0.9
+          camera.y = (root.offsetHeight * camera.scale - h) / 2
+        }
+        placeCamera()
+      }
+      function zoom(factor, x, y) {
+        const { w, h } = bounds()
+        const k = Math.min(3, Math.max(0.15, camera.scale * factor))
+        let r = k / camera.scale
+        camera.x = (camera.x - (x ?? w / 2) + w / 2) * r + (x ?? w / 2) - w / 2
+        camera.y = (camera.y - (y ?? h / 2) + h / 2) * r + (y ?? h / 2) - h / 2
+        camera.scale = k
+        camera.auto = false
+        placeCamera()
+      }
+      const mapEl = $('map')
+      mapEl.addEventListener(
+        'wheel',
+        (e) => {
+          if (!e.target.closest('.network') && e.target !== mapEl) return
+          e.preventDefault()
+          const r = mapEl.getBoundingClientRect()
+          zoom(Math.exp(-Math.sign(e.deltaY) * 0.13), e.clientX - r.left, e.clientY - r.top)
+        },
+        { passive: false },
+      )
+      mapEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('.zoom') || !camera) return
+        suppressClick = false
+        drag = { x: e.clientX, y: e.clientY, dx: camera.x, dy: camera.y, id: e.pointerId }
+      })
+      mapEl.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return
+        const x = e.clientX - drag.x,
+          y = e.clientY - drag.y
+        if (!suppressClick && Math.hypot(x, y) < 5) return
+        if (!mapEl.hasPointerCapture(e.pointerId)) mapEl.setPointerCapture(e.pointerId)
+        suppressClick = true
+        camera.x = drag.dx + x
+        camera.y = drag.dy + y
+        camera.auto = false
+        mapEl.classList.add('dragging')
+        placeCamera()
+      })
+      function endDrag() {
+        drag = null
+        mapEl.classList.remove('dragging')
+        setTimeout(() => (suppressClick = false), 0)
+      }
+      window.addEventListener('pointerup', endDrag)
+      window.addEventListener('pointercancel', endDrag)
+      mapEl.addEventListener(
+        'click',
+        (e) => {
+          if (suppressClick) {
+            e.stopPropagation()
+            e.preventDefault()
+            return
+          }
+          const control = e.target.closest('[data-zoom]')
+          if (control) {
+            if (control.dataset.zoom === 'fit') fit()
+            else zoom(control.dataset.zoom === 'in' ? 1.2 : 1 / 1.2)
+          }
+        },
+        true,
+      )
+      mapEl.addEventListener('dblclick', (e) => {
+        if (!e.target.closest('button')) fit()
+      })
+      function mountGraph(cards, center, classes, key) {
+        const bank = (side) =>
+          '<div class="groups">' + cards.filter((_, i) => i % 2 === side).join('') + '</div>'
+        mapEl.innerHTML =
+          '<div class="network ' +
+          classes +
+          (cards.length === 1 ? ' single' : '') +
+          '"><svg id="connectors" aria-hidden="true"></svg>' +
+          center +
+          (cards.length ? bank(0) + bank(1) : '<p class="empty">该状态下暂无功能</p>') +
+          '</div><div class="zoom"><button data-zoom="out" aria-label="缩小">−</button><button id="scale" data-zoom="fit" title="适应画布">100%</button><button data-zoom="in" aria-label="放大">+</button><button data-zoom="fit" aria-label="复位画布" title="复位画布">' +
+          icon('focus') +
+          '</button></div>'
+        if (!cameras.has(key)) cameras.set(key, { auto: true, x: 0, y: 0, scale: 1 })
+        camera = cameras.get(key)
+        observeMap.disconnect()
+        observeMap.observe(mapEl.querySelector('.network'))
+        draw()
+      }
+      function focusModule(m) {
+        const cards = m.features.map(
+          (x) =>
+            '<div class="module leaf ' +
+            group(m) +
+            (x.id === featureId && !['tree', 'moduleUpdates'].includes(panel) ? ' chosen' : '') +
+            '"><button class="functionRow"' +
+            attr(m, x) +
+            '><b>' +
+            E(x.name) +
+            '</b>' +
+            badge(x.status) +
+            '</button></div>',
+        )
+        const center =
+          '<div class="hub focusHub"><button data-toggle="closeSide" class="textButton">' +
+          icon('left') +
+          E(model.title) +
+          '</button><h3>' +
+          E(m.name) +
+          '</h3><p>' +
+          m.passed +
+          ' / ' +
+          m.features.length +
+          ' 项' +
+          E(model.progressLabel || '已完成') +
+          '</p><button data-panel="tree" class="remaining">功能树' +
+          icon('right') +
+          '</button></div>'
+        mountGraph(cards, center, 'focused', 'module:' + m.id)
+      }
       function graph(m) {
+        if (mode === 'split' && local && panel !== 'root') return focusModule(m)
         const adjacent = related(m)
         const entries = model.modules.filter(
           (n) =>
@@ -1557,7 +2015,7 @@
               (filter === 'pending' && !n.features.length)),
         )
         const cards = entries.map((n) => {
-          const active = mode !== 'map' && m === n
+          const active = mode !== 'map' && m === n && panel !== 'root'
           const rows = n.features
             .filter(matchesFilter)
             .map(
@@ -1595,28 +2053,35 @@
             n.features.length +
             icon('right') +
             '</span></span>' +
+            (model.modules.length > 8 && filter === 'all'
+              ? '<span class="subCount"><b>' +
+                n.features.length +
+                ' 项功能</b>' +
+                E(moduleSummary(n)) +
+                '</span>'
+              : '') +
             '</button>' +
             '<div class="functionList">' +
             (rows || '<span class="muted">暂无功能条目</span>') +
             '</div></div>'
           )
         })
-        const bank = (side) =>
-          '<div class="groups">' + cards.filter((_, i) => i % 2 === side).join('') + '</div>'
-        $('map').innerHTML =
-          '<div class="network' +
-          (cards.length === 1 ? ' single' : '') +
-          '"><svg id="connectors" aria-hidden="true"></svg>' +
-          hub() +
-          (cards.length ? bank(0) + bank(1) : '<p class="empty">该状态下暂无功能</p>') +
-          '</div>'
-        observeMap.disconnect()
-        observeMap.observe($('map').querySelector('.network'))
-        draw()
+        mountGraph(
+          cards,
+          hub(),
+          model.modules.length > 8 && filter === 'all' ? 'dense' : '',
+          mode + ':' + filter,
+        )
+      }
+      function moduleSummary(n) {
+        const counts = new Map()
+        for (const f of n.features) counts.set(f.status, (counts.get(f.status) || 0) + 1)
+        return [...counts].map(([key, count]) => labels[key] + ' ' + count).join(' · ')
       }
       function draw() {
         const root = $('map').querySelector('.network')
         if (!root || $('map').hidden) return
+        root.style.transform = 'none'
         const origin = root.getBoundingClientRect(),
           rect = root.querySelector('.hub').getBoundingClientRect()
         const y = rect.top + rect.height / 2 - origin.top
@@ -1647,6 +2112,8 @@
             )
           })
           .join('')
+        if (camera.auto) fit()
+        else placeCamera()
       }
       const observeMap = new ResizeObserver(draw)
       function relatedLinks(m) {
@@ -1787,7 +2254,127 @@
           collapse('right', '最新验证', rightClosed) +
           (rightClosed ? '' : (f ? '<h3>' + E(f.name) + '</h3>' + proofs(f) : '') + relatedLinks(m))
       }
+      function splitDetail(m, f) {
+        if (panel === 'root') {
+          $('content').innerHTML =
+            '<div class="sideTabs"><b>项目模块</b><button id="closeSide" data-toggle="closeSide">收起侧栏 ' +
+            icon('right') +
+            '</button></div><h2>' +
+            E(model.title) +
+            '</h2><div class="overview">' +
+            model.modules.length +
+            ' 个模块 · ' +
+            model.total +
+            ' 项功能</div><div class="moduleTree">' +
+            model.modules
+              .map(
+                (n) =>
+                  '<button' +
+                  attr(n) +
+                  '><span class="line"><b>' +
+                  E(n.name) +
+                  '</b><span>' +
+                  n.passed +
+                  ' / ' +
+                  n.features.length +
+                  '</span></span><small>' +
+                  E(moduleSummary(n)) +
+                  '</small></button>',
+              )
+              .join('') +
+            '</div>'
+          return
+        }
+        const tree = panel === 'tree' || panel === 'moduleUpdates'
+        const updates = panel === 'updates' || panel === 'moduleUpdates'
+        const header =
+          '<div class="sideTabs"><button data-panel="' +
+          (tree ? 'tree' : 'details') +
+          '" aria-pressed="' +
+          !updates +
+          '">功能详情</button><button data-panel="' +
+          (tree ? 'moduleUpdates' : 'updates') +
+          '" aria-pressed="' +
+          updates +
+          '">进展与决策</button><button id="closeSide" data-toggle="closeSide" title="返回完整图谱">收起侧栏 ' +
+          icon('right') +
+          '</button></div>'
+        const back = tree
+          ? '<button class="sideBack" data-panel="root">' + icon('left') + '全部模块</button>'
+          : '<button class="sideBack" data-panel="tree">' + icon('left') + '返回功能树</button>'
+        const title =
+          '<div class="detailBar"><span>' +
+          E(m.domain) +
+          '</span><button data-mode="read">' +
+          icon('read') +
+          '进入阅读</button></div><h2>' +
+          E(m.name) +
+          '</h2><div class="overview">' +
+          E(m.description) +
+          ' · ' +
+          m.passed +
+          ' / ' +
+          m.features.length +
+          ' 项' +
+          E(model.progressLabel || '已完成') +
+          '</div>'
+        const list = tree ? m.features : f ? [f] : []
+        let body
+        if (updates)
+          body = list
+            .map(
+              (x) =>
+                '<section class="updates"><div class="line"><b>' +
+                E(x.name) +
+                '</b>' +
+                badge(x.status) +
+                '</div>' +
+                proofs(x) +
+                (x.decision ? '<p class="decision"><b>当前决定</b>　' + E(x.decision) + '</p>' : '') +
+                '</section>',
+            )
+            .join('')
+        else if (tree)
+          body =
+            '<div class="moduleTree">' +
+            list
+              .map(
+                (x) =>
+                  '<button' +
+                  attr(m, x) +
+                  '><span class="line"><b>' +
+                  E(x.name) +
+                  '</b>' +
+                  badge(x.status) +
+                  '</span><small>' +
+                  E(x.description) +
+                  '</small></button>',
+              )
+              .join('') +
+            '</div>'
+        else
+          body = list
+            .map(
+              (x) =>
+                '<section class="feature"><button class="featureButton" data-panel="tree" aria-expanded="true"><b>' +
+                E(x.name) +
+                '</b>' +
+                badge(x.status) +
+                '</button><div class="featureBody"><p>' +
+                E(x.description) +
+                '</p>' +
+                (x.entry ? '<p class="path"><b>使用入口</b>' + E(x.entry) + '</p>' : '') +
+                '<div class="label">验收范围与进度</div>' +
+                proofs(x) +
+                '</div></section>',
+            )
+            .join('')
+        $('content').className = group(m)
+        $('content').innerHTML =
+          header + back + title + (body || '<p class="notice">暂无已登记功能。</p>') + relatedLinks(m)
+      }
       function detail(m, f) {
+        if (mode === 'split') return splitDetail(m, f)
         const features = m.features
           .map((x) => {
             const open = f === x
@@ -1808,9 +2395,7 @@
                   E(x.description) +
                   '</p>' +
                   (x.entry ? '<p class="path"><b>使用入口</b>' + E(x.entry) + '</p>' : '') +
-                  (mode === 'split' || narrow()
-                    ? '<div class="label">验收范围与进度</div>' + proofs(x)
-                    : '') +
+                  (narrow() ? '<div class="label">验收范围与进度</div>' + proofs(x) : '') +
                   '</div>'
                 : '') +
               '</section>'
@@ -1834,7 +2419,9 @@
           m.passed +
           ' / ' +
           m.features.length +
-          ' 项已完成</div>' +
+          ' 项' +
+          E(model.progressLabel || '已完成') +
+          '</div>' +
           (features || '<div class="notice">暂无已登记功能。</div>') +
           (mode === 'split' || narrow() ? relatedLinks(m) : '')
       }
@@ -1853,7 +2440,13 @@
         document.title = model.title + ' · 项目图谱'
 
         $('metrics').textContent =
-          model.modules.length + ' 个模块 · ' + model.total + ' 项功能 · ' + model.passed + ' 项已完成'
+          model.modules.length +
+          ' 个模块 · ' +
+          model.total +
+          ' 项功能 · ' +
+          model.passed +
+          ' 项' +
+          (model.progressLabel || '已完成')
         $('version').textContent =
           (live ? '每 3 秒检查更新 · ' : '离线更新需重新生成 · ') +
           '进度 v' +
@@ -1875,7 +2468,7 @@
               '全部模块</button>' +
               icon('right') +
               '<span>' +
-              E(m.name) +
+              E(panel === 'root' ? model.title : m.name) +
               '</span>'
         const tool = (action, on, label, ico) =>
           '<button data-toggle="' +
@@ -1892,7 +2485,7 @@
           mode === 'map'
             ? statusFilters()
             : mode === 'split'
-              ? tool('local', local, local ? '恢复全局' : '聚焦关联', 'focus') +
+              ? (panel === 'root' ? '' : tool('local', local, local ? '查看全图' : '聚焦模块', 'focus')) +
                 tool('treeJump', false, '选模块', 'map').replace('<button', '<button id="mobileNav"')
               : tool('treeJump', false, '功能目录', 'list').replace('<button', '<button id="mobileNav"')
         if (mode !== 'read') graph(m)
@@ -1904,8 +2497,7 @@
         else {
           $('content').scrollTop = 0
           $('evidence').scrollTop = 0
-          if (!narrow() && mode === 'split')
-            $('map').querySelector('.chosen')?.scrollIntoView({ block: 'nearest' })
+
           if (!narrow() && mode === 'read' && !leftClosed)
             $('tree').querySelector('.on')?.scrollIntoView({ block: 'nearest' })
           const selected = $('content').querySelector('[aria-expanded="true"]')
@@ -1923,9 +2515,11 @@
         $('results').hidden = true
         $('search').blur()
         $('search').value = ''
+        if (mode === 'map') lastFilter = filter
         filter = 'all'
         const target = f || m.features.find((x) => x.status !== 'done') || m.features[0]
-        route(m, target, view === 'map' ? 'split' : view)
+        const destination = view === 'map' ? 'split' : view
+        route(m, target, destination, destination === 'split' && !f ? 'tree' : 'details')
       }
       document.addEventListener('click', (e) => {
         const b = e.target.closest('button')
@@ -1933,7 +2527,17 @@
         if (!b) return
         const d = b.dataset,
           m = byId(moduleId) || model.modules[0]
-        if (d.mode) {
+        if (d.panel) {
+          if (mode === 'map') {
+            lastFilter = filter
+            filter = 'all'
+          }
+          route(m, nextFeature(m), 'split', d.panel)
+        } else if (d.toggle === 'closeSide') {
+          filter = lastFilter
+          local = false
+          route(null, null, 'map')
+        } else if (d.mode) {
           if (d.mode === 'map') {
             local = false
             filter = 'all'

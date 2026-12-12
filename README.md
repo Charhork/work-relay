@@ -4,7 +4,7 @@
 
 当后端在改接口、前端在联调、测试在复现问题时，你仍然可以留在规划对话里讨论下一条需求。两个对话通过仓库里的需求卡、开发看板和工程回执交换信息，你不用在两边复制提示词和测试日志。
 
-[查看项目功能进度 · HTML](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-project-0.4.0.html) · [下载 Skill](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-skill-0.4.0.zip) · [两个对话怎么开](#两个对话怎么开) · [开发任务依赖图](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-0.4.0.html)
+[查看项目功能进度 · HTML](https://github.com/Charhork/work-relay/releases/download/v0.4.1/work-relay-project-0.4.1.html) · [下载 Skill](https://github.com/Charhork/work-relay/releases/download/v0.4.1/work-relay-skill-0.4.1.zip) · [两个对话怎么开](#两个对话怎么开) · [开发任务依赖图](https://github.com/Charhork/work-relay/releases/download/v0.4.1/work-relay-0.4.1.html)
 
 ## 架构与工作原理
 
@@ -37,15 +37,15 @@ flowchart TB
 
 ## 项目功能进度
 
-[下载并打开功能进度图](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-project-0.4.0.html)。从中心项目沿分支查看模块，每项功能旁边都有当前状态。点击功能可看[已验范围和剩余缺口](docs/project-reader.png)。
+[下载并打开功能进度图](https://github.com/Charhork/work-relay/releases/download/v0.4.1/work-relay-project-0.4.1.html)。点击中心项目选模块，再点功能查看[进度与验收范围](docs/project-reader.png)。滚轮缩放，拖拽平移，收起侧栏恢复全图。
 
-[![Work Relay 功能进度。中心项目连接六个模块，每个模块列出功能名称与当前状态。](docs/project-map.png)](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-project-0.4.0.html)
+[![Work Relay 功能进度。中心项目连接六个模块，每个模块列出功能名称与当前状态。](docs/project-map.png)](https://github.com/Charhork/work-relay/releases/download/v0.4.1/work-relay-project-0.4.1.html)
 
 下载版是离线快照。需要跟随进度更新时，规划对话维护[模块和功能目录](skills/work-relay/examples/project/project.json)，派发对话更新[开发记录](skills/work-relay/examples/project/work-relay.json)。本机预览每 3 秒读取这两份文件，按任务编号、版本和已验范围汇总进度。[接入自己的项目](skills/work-relay/references/project.md)
 
 ## 两个对话怎么开
 
-把解压后的 `work-relay` 放进目标项目的 `.agents/skills/`，确认存在 `.agents/skills/work-relay/SKILL.md`。也可以只用[开发协作模板](https://github.com/Charhork/work-relay/releases/download/v0.4.0/work-relay-templates-0.4.0.zip)，让两个对话都读[协作约定](skills/work-relay/assets/开发协作/协作约定.md)。
+把解压后的 `work-relay` 放进目标项目的 `.agents/skills/`，确认存在 `.agents/skills/work-relay/SKILL.md`。也可以只用[开发协作模板](https://github.com/Charhork/work-relay/releases/download/v0.4.1/work-relay-templates-0.4.1.zip)，让两个对话都读[协作约定](skills/work-relay/assets/开发协作/协作约定.md)。
 
 ### 第一个对话 · 规划
 
