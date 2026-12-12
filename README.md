@@ -2,11 +2,24 @@
 
 **一套让工作在换人、换要求、换对话后还能接着做的通用办公流程。** 可以自己用，和同事分工，也可以让 AI 参与。用现有的聊天、笔记或共享文档就能开始。
 
-[复制四行交接](#四行交接) · [下载办公模板](https://github.com/Charhork/work-relay/releases/download/v0.1.0/work-relay-templates-0.1.0.zip) · [下载可选的 AI Skill](https://github.com/Charhork/work-relay/releases/download/v0.1.0/work-relay-skill-0.1.0.zip) · [查看版本](https://github.com/Charhork/work-relay/releases)
+[下载离线工作图谱](https://github.com/Charhork/work-relay/releases/download/v0.2.0/work-relay-0.2.0.html) · [复制四行交接](#四行交接) · [下载办公模板](https://github.com/Charhork/work-relay/releases/download/v0.2.0/work-relay-templates-0.2.0.zip) · [下载可选的 AI Skill](https://github.com/Charhork/work-relay/releases/download/v0.2.0/work-relay-skill-0.2.0.zip) · [查看版本](https://github.com/Charhork/work-relay/releases)
 
 周五的培训从 24 人改成了 32 人。群里有人说「物料已经好了」，共享文件夹里还有两版座位图。明天接手的同事最需要知道三件事。**哪份能用？谁还在改？现在能先做什么？**
 
 Work Relay 把目标、负责人和验证依据记在同一份共享记录里。每次有变化，只更新受影响的记录。下一位接手者从这里继续，省去重读整段聊天、重新分派和重复核对的时间。
+
+## 试一次交接
+
+下载上面的 HTML，用浏览器打开。整个文件可以离线使用，无需登录或安装软件。点击工作名称切换「周五培训筹备」「门店月报汇总」「供应商报价比选」。也可以从「工作文件」新建自己的工作。
+
+![培训筹备的工作图谱，选中会场容量后，座位图和最终交付受阻，补印讲义仍可继续](docs/work-map.png)
+
+**图里有两件事受阻。** 会场能不能加座还没有答复，小周需要等确认再改座位图，阿宁也暂时交不了最终材料。小林已盘点出 30 份讲义，差的 2 份可以先印。
+
+1. 选择「确认会场容量」，点「追踪影响」。沿高亮连线能找到受影响的座位图和最终交付。
+2. 在这个虚构案例里，假设收到「场地方书面确认可容纳 36 人」。点「更新事项」，将进度改为已完成，并把回信填入核对依据。
+3. 完成数从 **2/6 变为 3/6**。座位图变为待开始，最终交付仍需等座位图和讲义。点「生成交接」，新依据和剩余工作会出现在同一份摘要中。
+4. 点击标题旁的版本号查看前后差异。关闭页面前，从「工作文件」另存 HTML 或导出 JSON。刷新不会自动保留修改。
 
 ## 工作流怎么走
 
@@ -74,6 +87,20 @@ flowchart LR
 - **多人或多轮协作**　共读[协作约定](skills/work-relay/assets/办公协作/协作约定.md)，规划方维护[任务单](skills/work-relay/assets/办公协作/任务单.md)，执行方更新[进度与交付](skills/work-relay/assets/办公协作/进度与交付.md)。已有表格或审批流程时，把需要的信息补到原位置即可。
 - **换到其他场景**　会后跟进要分清提议和决定。月报要标明统计周期、来源和缺报。供应商比选要核对税费、运费和服务范围。客户沟通要区分拟稿、审核、发送和回复。
 
+## 什么时候值得用图谱
+
+一条消息能交代清楚的小事，直接用四行交接就够了。一个决定牵动几项工作，或多人依据同一批材料行动时，可以把关系画出来。
+
+| 你想知道什么 | 在页面里怎么做 |
+| --- | --- |
+| 今天我能先做什么 | 选「执行与交付」和负责人，切到事项清单。图中会淡化范围外的事项，清单只显示匹配项。 |
+| 哪个变化会影响交付 | 查看「追踪影响」。修改工作目标时，勾选直接受影响的事项，后续依赖自动跟进。旧成果保留，相关结果需复查。 |
+| 还有哪些结论不可靠 | 「复核与验收」列出待复核、待复查和已完成项。展开详情查看条件、来源、复核人和收讫记录。 |
+| 有没有遗漏或长期没进展的工作 | 「巡检」自动提示同名、待接手、漏填、前置冲突、逾期和长时间等待。它在打开、变更或主动查看时运行，不会在后台发消息。 |
+| 换工具后怎么继续 | 导出当前 JSON，交给下一位使用者或 AI。可按版本下载旧快照核对，在新的副本继续。 |
+
+**共享前请检查内容。** 角色视角只控制显示。导出的 HTML 和 JSON 包含当前工作的全部角色和历史。见到两个独立副本时，先指定一份最新记录并核对差异。离线文件没有多人实时同步或权限隔离。
+
 ## 让 AI 参与（可选）
 
 可以在一个对话里按顺序做，也可以开两个对话。把同一份最新记录交给双方，只提供允许共享的内容。如果两个对话不能访问同一份材料，就手动转交四行摘要和必要附件。
@@ -88,10 +115,38 @@ flowchart LR
 
 使用支持 Agent Skills 的工具时，可以加载 [work-relay](skills/work-relay/)。以 Codex 为例，把解压得到的 `work-relay` 文件夹放入 `~/.agents/skills/`，然后在新会话中输入下面这句。详见 [Codex 技能目录说明](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)。
 
-> $work-relay 请只读核对这份交接，告诉我目前能做什么、还需要谁确认。
+> $work-relay 根据这份会议纪要生成可离线打开的工作图谱、清单和四行交接。提议分工保留为待接手，给每个结论标明来源。请指出当前能做什么、还需要谁确认。
+
+在可运行 Node.js 22 的环境中，Skill 能从同一份 JSON 生成 HTML、Markdown、最新 JSON 和交接文字。没有执行工具时，也可以让 AI 按[输入说明](skills/work-relay/references/map.md)整理 JSON，再用「工作文件 → 导入 JSON」打开。
 
 Skill 附带相同的三份办公模板。工作记录需要参与者更新，Skill 不会自动提醒、唤醒其他对话、发送消息或代替审批。
 
+## 我们怎么验证这套方法
+
+下面是 Work Relay 0.2 **发布前**的开发与复核记录。我们把规则检查、图谱联验、Skill 生成和最终发布放在同一张图里。截图时 5 项中有 4 项已完成，最后一项还要等发布后核对下载包。这样能区分「本地验证过」和「别人已能下载」。
+
+![Work Relay 发布前实测，4 项完成，最终发布待复核](docs/release-check.png)
+
+[查看这张图的工作记录](docs/release-check.json) · [规则测试](tests/relay.test.cjs) · [浏览器实测与截图脚本](tests/browser.py)
+
+- 规则测试覆盖乱序和循环依赖、版本变化、局部复查、自查与独立复核、换手、日期巡检及四行交接。
+- 离线浏览器测试在 375、768、1024、1150 和 1440 像素宽度下检查三个办公案例，同时验证新建、导入、导出、旧版下载、重新打开及异常数据处理。
+
+<details>
+<summary>从源码生成和复验</summary>
+
+从项目根目录运行，使用 Node.js 22，无需安装 npm 依赖。选择不存在同名文件的输出目录。
+
+```sh
+node skills/work-relay/scripts/render.cjs --examples demo
+node skills/work-relay/scripts/render.cjs docs/release-check.json release-example
+node --test tests/relay.test.cjs
+```
+
+浏览器测试另需 Python、Playwright 和 Chromium。已有 Chrome 时可用 `python3 tests/browser.py --channel chrome`。需要更新本页截图时追加 `--screenshots`。
+
+</details>
+
 ## 许可
 
-[MIT](LICENSE) · 本页示例均为虚构。
+[MIT](LICENSE) · 三个办公案例使用虚构资料。发布复核图记录本项目的实际验证过程。

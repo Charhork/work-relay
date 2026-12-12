@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Work Relay · 工作图谱</title>
+    <style>
+      @@STYLE@@
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="top container">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#5548db" />
+            <path d="M8 12h9l6 6-6 6H8l6-6z" fill="#b4afff" />
+            <path
+              d="m17 9 9 9-9 9"
+              fill="none"
+              stroke="white"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >Work Relay<span class="brandDesc">工作图谱</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="files"><i data-i="download"></i>工作文件</button>
+          <button class="btn primary" id="handoff"><i data-i="file"></i>生成交接</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="heading">
+        <div>
+          <div class="row">
+            <div class="scene">
+              <h1 id="title"></h1>
+              <i data-i="chevron"></i
+              ><select id="scenes" aria-label="切换办公案例"></select>
+            </div>
+            <button class="tag" id="history" title="打开版本历史"></button
+            ><button id="goal" class="close" aria-label="编辑工作目标" title="编辑工作目标">
+              <i data-i="edit"></i>
+            </button>
+          </div>
+          <p id="purpose"></p>
+        </div>
+        <div class="progress">
+          <div class="row split"><span>完成进度</span><b id="count"></b></div>
+          <div id="segments" aria-hidden="true"></div>
+        </div>
+      </section>
+      <div class="row split options">
+        <div class="row group">
+          <label class="role"
+            >视角<select id="role" aria-label="工作视角">
+              <option value="all">全部事项</option>
+              <option value="plan">规划与跟进</option>
+              <option value="do">执行与交付</option>
+              <option value="review">复核与验收</option>
+            </select></label
+          >
+          <select id="people" aria-label="按人员筛选"></select
+          ><span class="smallnote" id="scope"></span>
+        </div>
+        <div class="row group">
+          <button id="audit" class="btn"></button
+          ><button id="add" class="btn"><i data-i="plus"></i>新增事项</button>
+        </div>
+      </div>
+      <div class="desk">
+        <section class="panel left" aria-label="工作事项">
+          <div class="toolbar row split">
+            <div class="switcher">
+              <button id="mapBtn" aria-pressed="true"><i data-i="graph"></i>关系图</button
+              ><button id="listBtn" aria-pressed="false"><i data-i="list"></i>事项清单</button>
+            </div>
+            <button
+              id="filter"
+              class="filter"
+              aria-pressed="false"
+              title="突出显示选中事项和依赖它的后续事项"
+            >
+              <i data-i="focus"></i>追踪影响
+            </button>
+          </div>
+          <div id="scroller">
+            <div id="canvas">
+              <svg id="edges" aria-hidden="true"></svg>
+              <div id="nodes"></div>
+            </div>
+          </div>
+          <div id="table" hidden></div>
+          <div class="row legend">
+            <div class="row legends" id="key">
+              <span class="key"><b class="stroke"></b>前后依赖</span
+              ><span class="key"><b class="stroke path"></b>选中路径</span
+              ><span class="key"><b class="stroke dash"></b>等待前项</span>
+            </div>
+            <span id="viewMsg"></span>
+          </div>
+        </section>
+        <aside id="detail" class="panel" aria-label="事项详情"></aside>
+      </div>
+      <footer class="row split smallnote footer">
+        <span class="row"
+          ><i data-i="monitor"></i
+          ><span id="tip">离线文件 · 修改后请另存 HTML 或 JSON，刷新将恢复原文件。</span></span
+        ><span class="extra">角色筛选只改变显示范围</span>
+      </footer>
+    </main>
+    <dialog id="editDialog">
+      <form id="editForm" class="box">
+        <div class="row split">
+          <h2 id="editTitle">更新事项</h2>
+          <button class="close" type="button" aria-label="关闭" data-close><i data-i="x"></i></button>
+        </div>
+        <label>事项名称<input id="taskName" required /></label>
+        <div class="pair">
+          <label>负责人<input id="owner" placeholder="待定留空" /></label
+          ><label>时间<input id="due" placeholder="YYYY-MM-DD 或文字" /></label>
+        </div>
+        <label>进度<select id="state"></select></label>
+        <p class="smallnote" id="constraint"></p>
+        <label>完成条件<input id="criteria" /></label>
+        <label>核对依据与实际结果<textarea id="proof" rows="2"></textarea></label>
+        <label>下一步<input id="next" /></label>
+        <details id="more">
+          <summary>前置事项、成果与复核</summary>
+          <div id="needs" class="choices"></div>
+          <label>成果位置<input id="output" /></label>
+          <div class="pair">
+            <label>复核人<input id="reviewer" /></label><label>复核意见<input id="review" /></label>
+          </div>
+          <label
+            >已收到的复核结论<select id="verdict">
+              <option value="">尚未记录</option>
+              <option value="pass">通过</option>
+              <option value="revise">需调整</option>
+            </select></label
+          >
+          <label>实际发送、审批或收讫记录<input id="delivery" /></label>
+        </details>
+        <label class="mark" id="ackWrap"
+          ><input id="ack" type="checkbox" />已复查本次变化，并填写了新的复核意见</label
+        >
+        <label>变更说明<input id="reason" placeholder="例如：会场已回复，容量满足要求" /></label>
+        <div class="smallnote" id="effect"></div>
+        <p role="alert" class="error"></p>
+        <div class="row end">
+          <button class="btn" type="button" data-close>取消</button
+          ><button class="btn primary" type="submit">更新图谱</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="goalDialog">
+      <form class="box" id="goalForm">
+        <div class="row split">
+          <h2 id="goalTitle">编辑工作目标</h2>
+          <button class="close" type="button" aria-label="关闭" data-close><i data-i="x"></i></button>
+        </div>
+        <label>工作名称<input id="projectName" required /></label
+        ><label>目标与期限<textarea id="purposeInput" required rows="3"></textarea></label>
+        <label>共享材料位置<input id="place" /></label>
+        <div id="goalChanges">
+          <details open>
+            <summary>目标变化影响哪些事项？</summary>
+            <p class="smallnote">只选直接改变的事项，系统会沿依赖关系向后追踪。</p>
+            <div id="affected" class="choices"></div>
+          </details>
+          <label>变更原因与来源<input id="why" required /></label>
+        </div>
+        <p role="alert" class="error"></p>
+        <div class="row end">
+          <button type="button" class="btn" data-close>取消</button><button class="btn primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="panelDialog">
+      <div class="box">
+        <div class="row split">
+          <h2 id="panelTitle"></h2>
+          <button class="close" aria-label="关闭" data-close><i data-i="x"></i></button>
+        </div>
+        <div id="panelBody"></div>
+        <p role="alert" class="error"></p>
+      </div>
+    </dialog>
+    <input id="import" type="file" hidden accept=".json,application/json" />
+    <dialog id="handoffDialog">
+      <div class="box">
+        <div class="row split">
+          <h2>四行交接</h2>
+          <button class="close" aria-label="关闭" data-close><i data-i="x"></i></button>
+        </div>
+        <p class="smallnote">根据当前整张图生成。可直接修改文字，复制后自行转交。</p>
+        <textarea id="memo" aria-label="交接文字"></textarea>
+        <div class="row end">
+          <button class="btn" data-close>关闭</button
+          ><button id="copy" class="btn primary"><i data-i="copy"></i>复制交接</button>
+        </div>
+      </div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script id="records" type="application/json">
+      @@DATA@@
+    </script>
+    <script>
+      @@CORE@@
+    </script>
+    <script>
+      @@APP@@
+    </script>
+  </body>
+</html>

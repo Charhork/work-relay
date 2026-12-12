@@ -1,0 +1,247 @@
+{
+  "format": 1,
+  "title": "Work Relay 0.2 交付",
+  "purpose": "普通办公人员能把共享记录转成图谱并复核，README 提供验证过的界面。",
+  "place": "独立公开项目工作区",
+  "stages": [
+    "规划",
+    "实现",
+    "场景验证",
+    "交付"
+  ],
+  "revision": 2,
+  "items": [
+    {
+      "id": "a",
+      "name": "梳理交接场景",
+      "state": "done",
+      "needs": [],
+      "verdict": "",
+      "owner": "规划",
+      "due": "12 月 12 日",
+      "proof": "三路只读探索核对了角色、变更和失效场景。",
+      "criteria": "明确错误结论与边界",
+      "next": "",
+      "output": "",
+      "reviewer": "",
+      "review": "",
+      "delivery": "",
+      "updated": "2026-12-12",
+      "ico": "team",
+      "pending": false
+    },
+    {
+      "id": "b",
+      "name": "统一 JSON、历史与自动巡检",
+      "state": "done",
+      "needs": [
+        "a"
+      ],
+      "verdict": "",
+      "owner": "主会话",
+      "due": "12 月 12 日",
+      "proof": "规则测试覆盖变更、重复、依赖和巡检。变更保留旧成果与复查标记。",
+      "criteria": "变更不抹掉历史，不把旧结论当完成",
+      "next": "",
+      "output": "",
+      "reviewer": "",
+      "review": "",
+      "delivery": "",
+      "updated": "2026-12-12",
+      "ico": "layout",
+      "pending": false
+    },
+    {
+      "id": "c",
+      "name": "离线图谱、影响追踪与角色",
+      "state": "done",
+      "needs": [
+        "b"
+      ],
+      "verdict": "",
+      "owner": "主会话",
+      "due": "12 月 12 日",
+      "proof": "离线浏览器覆盖 3 个办公案例和 5 档宽度。实测换手、状态联动、导出和重新打开。",
+      "criteria": "乱序、分支、窄屏和离线保存都可用",
+      "next": "",
+      "output": "",
+      "reviewer": "",
+      "review": "",
+      "delivery": "",
+      "updated": "2026-12-12",
+      "ico": "graph",
+      "pending": false
+    },
+    {
+      "id": "d",
+      "name": "让 Skill 生成成果",
+      "state": "done",
+      "needs": [
+        "b"
+      ],
+      "verdict": "",
+      "owner": "主会话",
+      "due": "12 月 12 日",
+      "proof": "同一工作记录生成 HTML、JSON、Markdown 与四行交接。生成器通过首次生成、修订和防覆盖检查。",
+      "criteria": "HTML、交接和文档使用同一份数据",
+      "next": "",
+      "output": "",
+      "reviewer": "",
+      "review": "",
+      "delivery": "",
+      "updated": "2026-12-12",
+      "ico": "file",
+      "pending": false
+    },
+    {
+      "id": "e",
+      "name": "实测并发布",
+      "state": "review",
+      "needs": [
+        "c",
+        "d"
+      ],
+      "verdict": "",
+      "owner": "主会话",
+      "due": "12 月 12 日",
+      "proof": "规则测试和离线交互检查已通过。此图记录发布前的复核阶段，远端附件仍需上传后验证。",
+      "criteria": "README 真实截图、公开版本和附件复验通过",
+      "next": "核对说明与截图，发布后下载附件并比对内容。",
+      "output": "",
+      "reviewer": "发布负责人",
+      "review": "",
+      "delivery": "",
+      "updated": "2026-12-12",
+      "ico": "send",
+      "pending": false
+    }
+  ],
+  "history": [
+    {
+      "before": {
+        "format": 1,
+        "title": "Work Relay 0.2 交付",
+        "purpose": "普通办公人员能把共享记录转成图谱并复核，README 提供验证过的界面。",
+        "place": "独立公开项目工作区",
+        "stages": [],
+        "revision": 1,
+        "items": [
+          {
+            "id": "a",
+            "name": "梳理交接场景",
+            "state": "done",
+            "needs": [],
+            "verdict": "",
+            "owner": "规划",
+            "due": "",
+            "proof": "三路只读探索核对了角色、变更和失效场景。",
+            "criteria": "明确错误结论与边界",
+            "next": "",
+            "output": "",
+            "reviewer": "",
+            "review": "",
+            "delivery": "",
+            "updated": "",
+            "ico": "",
+            "pending": false
+          },
+          {
+            "id": "b",
+            "name": "统一 JSON、历史与自动巡检",
+            "state": "doing",
+            "needs": [
+              "a"
+            ],
+            "verdict": "",
+            "owner": "主会话",
+            "due": "",
+            "proof": "",
+            "criteria": "变更不抹掉历史，不把旧结论当完成",
+            "next": "验证前项变更、撤回、重复和逾期",
+            "output": "",
+            "reviewer": "",
+            "review": "",
+            "delivery": "",
+            "updated": "",
+            "ico": "",
+            "pending": false
+          },
+          {
+            "id": "c",
+            "name": "离线图谱、影响追踪与角色",
+            "state": "todo",
+            "needs": [
+              "b"
+            ],
+            "verdict": "",
+            "owner": "主会话",
+            "due": "",
+            "proof": "",
+            "criteria": "乱序、分支、窄屏和离线保存都可用",
+            "next": "生成并试用独立页面",
+            "output": "",
+            "reviewer": "",
+            "review": "",
+            "delivery": "",
+            "updated": "",
+            "ico": "",
+            "pending": false
+          },
+          {
+            "id": "d",
+            "name": "让 Skill 生成成果",
+            "state": "todo",
+            "needs": [
+              "b"
+            ],
+            "verdict": "",
+            "owner": "主会话",
+            "due": "",
+            "proof": "",
+            "criteria": "HTML、交接和文档使用同一份数据",
+            "next": "核对输入输出",
+            "output": "",
+            "reviewer": "",
+            "review": "",
+            "delivery": "",
+            "updated": "",
+            "ico": "",
+            "pending": false
+          },
+          {
+            "id": "e",
+            "name": "实测并发布",
+            "state": "todo",
+            "needs": [
+              "c",
+              "d"
+            ],
+            "verdict": "",
+            "owner": "主会话",
+            "due": "",
+            "proof": "",
+            "criteria": "README 真实截图、公开版本和附件复验通过",
+            "next": "独立复核结果后发布",
+            "output": "",
+            "reviewer": "",
+            "review": "",
+            "delivery": "",
+            "updated": "",
+            "ico": "",
+            "pending": false
+          }
+        ]
+      },
+      "at": "2026-12-12T08:24:54.737Z",
+      "reason": "完成规则、离线图谱与生成工具验证，进入发布复核。",
+      "changed": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "affected": []
+    }
+  ]
+}
