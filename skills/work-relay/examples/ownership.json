@@ -1,0 +1,98 @@
+{
+  "title": "路由改造 · 写入冲突",
+  "purpose": "REQ-019 · 两个 Agent 登记了同一入口文件。派发对话先核对在途改动，再统一归属。",
+  "place": "示例仓库 console · feature/routes",
+  "stages": [
+    "确定边界",
+    "分工",
+    "验证",
+    "联调"
+  ],
+  "items": [
+    {
+      "id": "T1",
+      "name": "明确路由入口",
+      "owner": "规划对话",
+      "state": "done",
+      "needs": [],
+      "criteria": "设置与搜索通过独立路由进入。",
+      "proof": "已确认兼容旧链接。",
+      "next": "",
+      "ico": "graph"
+    },
+    {
+      "id": "T2",
+      "name": "迁移设置路由",
+      "owner": "设置 Agent",
+      "state": "wait",
+      "needs": [
+        "T1"
+      ],
+      "criteria": "设置页可刷新直达。",
+      "proof": "两个任务同时登记了 src/router.ts。",
+      "next": "与派发方确认唯一写入者。",
+      "ico": "code",
+      "writes": [
+        "src/router.ts",
+        "src/settings.ts"
+      ]
+    },
+    {
+      "id": "T3",
+      "name": "迁移搜索路由",
+      "owner": "搜索 Agent",
+      "state": "wait",
+      "needs": [
+        "T1"
+      ],
+      "criteria": "旧链接仍能打开搜索结果。",
+      "proof": "拟在路由入口添加重定向。",
+      "next": "先核对在途改动，解除重叠后再写。",
+      "ico": "layout",
+      "writes": [
+        "src/router.ts",
+        "src/search.ts"
+      ]
+    },
+    {
+      "id": "T4",
+      "name": "验证设置页",
+      "owner": "测试 Agent",
+      "state": "todo",
+      "needs": [
+        "T2"
+      ],
+      "criteria": "刷新后保留当前页。",
+      "proof": "",
+      "next": "检查直达。",
+      "ico": "stamp"
+    },
+    {
+      "id": "T5",
+      "name": "验证旧链接",
+      "owner": "测试 Agent",
+      "state": "todo",
+      "needs": [
+        "T3"
+      ],
+      "criteria": "保留搜索词。",
+      "proof": "",
+      "next": "检查重定向。",
+      "ico": "code"
+    },
+    {
+      "id": "T6",
+      "name": "回归路由入口",
+      "owner": "派发对话",
+      "state": "todo",
+      "needs": [
+        "T4",
+        "T5"
+      ],
+      "criteria": "同一候选版本通过两条路径。",
+      "proof": "",
+      "next": "执行联验并回传回执。",
+      "ico": "branch"
+    }
+  ]
+}

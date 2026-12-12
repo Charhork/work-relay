@@ -1,4 +1,4 @@
 interface:
-  display_name: "Work Relay · 办公协作"
-  short_description: "把工作记录转成可交接的离线图谱，跟进依赖、变更和复核进度"
-  default_prompt: "用 $work-relay 将我提供的材料整理成离线工作图谱和四行交接，指出当前能做什么、还需要谁确认。"
+  display_name: "Work Relay · 双对话开发协作"
+  short_description: "一个对话持续规划需求，另一个主动接单、派发开发并跟进到工程验收"
+  default_prompt: "用 $work-relay 在当前仓库建立规划和派发两个对话的协作记录，保留已有项目规范，给出两边的启动语。"

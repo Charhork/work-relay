@@ -1,0 +1,94 @@
+{
+  "title": "客户端 · 取消重试",
+  "purpose": "BUG-031 · 主动取消请求后不再重试。规划对话明确验收路径，派发对话组织回归。",
+  "place": "示例仓库 client · fix/cancel-retry",
+  "stages": [
+    "缺陷复现",
+    "拆分验证",
+    "回归",
+    "需求验收"
+  ],
+  "items": [
+    {
+      "id": "T1",
+      "name": "复现重复请求",
+      "owner": "规划对话",
+      "state": "done",
+      "needs": [],
+      "criteria": "记录取消后的请求次数。",
+      "proof": "用户取消后仍产生第二次请求。",
+      "next": "",
+      "ico": "graph"
+    },
+    {
+      "id": "T2",
+      "name": "修复退避计时器",
+      "owner": "请求 Agent",
+      "state": "offered",
+      "needs": [
+        "T1"
+      ],
+      "criteria": "取消后释放定时器。",
+      "proof": "拟派给请求 Agent，尚未确认接单。",
+      "next": "确认写入权并补充延时取消的测试。",
+      "ico": "code",
+      "output": "src/retry.ts"
+    },
+    {
+      "id": "T3",
+      "name": "补取消用例",
+      "owner": "测试 Agent",
+      "state": "done",
+      "needs": [
+        "T1"
+      ],
+      "criteria": "显式模拟用户取消。",
+      "proof": "回归用例在旧实现上可复现问题。",
+      "next": "",
+      "ico": "layout",
+      "output": "test/cancel.test.ts"
+    },
+    {
+      "id": "T4",
+      "name": "核对请求次数",
+      "owner": "派发对话",
+      "state": "todo",
+      "needs": [
+        "T2"
+      ],
+      "criteria": "取消后计数不增加。",
+      "proof": "旧用例只覆盖超时，未覆盖主动取消。",
+      "next": "对修复后的版本重跑。",
+      "ico": "stamp"
+    },
+    {
+      "id": "T5",
+      "name": "复验正常重试",
+      "owner": "测试 Agent",
+      "state": "review",
+      "needs": [
+        "T3"
+      ],
+      "criteria": "服务暂时不可用时仍按策略重试。",
+      "proof": "普通超时用例已通过，等待交叉复核。",
+      "next": "对照正常请求与取消请求的记录。",
+      "ico": "code",
+      "reviewer": "派发对话",
+      "verify": "node --test test/retry.test.js"
+    },
+    {
+      "id": "T6",
+      "name": "核对取消体验",
+      "owner": "规划对话",
+      "state": "todo",
+      "needs": [
+        "T4",
+        "T5"
+      ],
+      "criteria": "取消后不会重新进入加载。",
+      "proof": "等待同一版本的工程回执。",
+      "next": "在真实界面中重复取消操作并确认。",
+      "ico": "branch"
+    }
+  ]
+}

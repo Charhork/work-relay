@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>Work Relay · 工作图谱</title>
+    <title>Work Relay · 开发图谱</title>
     <style>
       @@STYLE@@
     </style>
@@ -24,10 +24,10 @@
               stroke-linecap="round"
               stroke-linejoin="round"
             /></svg
-          >Work Relay<span class="brandDesc">工作图谱</span>
+          >Work Relay<span class="brandDesc">开发图谱</span>
         </div>
         <div class="actions">
-          <button class="btn" id="files"><i data-i="download"></i>工作文件</button>
+          <button class="btn" id="files"><i data-i="download"></i>项目文件</button>
           <button class="btn primary" id="handoff"><i data-i="file"></i>生成交接</button>
         </div>
       </div>
@@ -39,10 +39,10 @@
             <div class="scene">
               <h1 id="title"></h1>
               <i data-i="chevron"></i
-              ><select id="scenes" aria-label="切换办公案例"></select>
+              ><select id="scenes" aria-label="切换开发案例"></select>
             </div>
             <button class="tag" id="history" title="打开版本历史"></button
-            ><button id="goal" class="close" aria-label="编辑工作目标" title="编辑工作目标">
+            ><button id="goal" class="close" aria-label="编辑需求" title="编辑需求">
               <i data-i="edit"></i>
             </button>
           </div>
@@ -56,11 +56,10 @@
       <div class="row split options">
         <div class="row group">
           <label class="role"
-            >视角<select id="role" aria-label="工作视角">
+            >视角<select id="role" aria-label="协作视角">
               <option value="all">全部事项</option>
-              <option value="plan">规划与跟进</option>
-              <option value="do">执行与交付</option>
-              <option value="review">复核与验收</option>
+              <option value="plan">规划对话</option>
+              <option value="do">派发对话</option>
             </select></label
           >
           <select id="people" aria-label="按人员筛选"></select
@@ -72,7 +71,7 @@
         </div>
       </div>
       <div class="desk">
-        <section class="panel left" aria-label="工作事项">
+        <section class="panel left" aria-label="开发任务">
           <div class="toolbar row split">
             <div class="switcher">
               <button id="mapBtn" aria-pressed="true"><i data-i="graph"></i>关系图</button
@@ -123,15 +122,24 @@
           <label>负责人<input id="owner" placeholder="待定留空" /></label
           ><label>时间<input id="due" placeholder="YYYY-MM-DD 或文字" /></label>
         </div>
+        <label>代码基线<input id="base" placeholder="分支与提交，或可复现的工作副本" /></label>
+        <label
+          >独占文件<textarea
+            id="writes"
+            rows="2"
+            placeholder="每行一个仓库相对文件路径，释放后移除"
+          ></textarea>
+        </label>
+        <label>验证命令<input id="verify" placeholder="记录可复验命令，页面不会执行" /></label>
         <label>进度<select id="state"></select></label>
         <p class="smallnote" id="constraint"></p>
-        <label>完成条件<input id="criteria" /></label>
-        <label>核对依据与实际结果<textarea id="proof" rows="2"></textarea></label>
+        <label>验收条件<input id="criteria" /></label>
+        <label>验证结果与未验范围<textarea id="proof" rows="2"></textarea></label>
         <label>下一步<input id="next" /></label>
         <details id="more">
-          <summary>前置事项、成果与复核</summary>
+          <summary>依赖、改动与复核</summary>
           <div id="needs" class="choices"></div>
-          <label>成果位置<input id="output" /></label>
+          <label>改动与产物<input id="output" /></label>
           <div class="pair">
             <label>复核人<input id="reviewer" /></label><label>复核意见<input id="review" /></label>
           </div>
@@ -142,12 +150,12 @@
               <option value="revise">需调整</option>
             </select></label
           >
-          <label>实际发送、审批或收讫记录<input id="delivery" /></label>
+          <label>合入与发布记录<input id="delivery" /></label>
         </details>
         <label class="mark" id="ackWrap"
           ><input id="ack" type="checkbox" />已复查本次变化，并填写了新的复核意见</label
         >
-        <label>变更说明<input id="reason" placeholder="例如：会场已回复，容量满足要求" /></label>
+        <label>变更说明<input id="reason" placeholder="例如：返回字段变化，需复验调用方" /></label>
         <div class="smallnote" id="effect"></div>
         <p role="alert" class="error"></p>
         <div class="row end">
@@ -159,12 +167,12 @@
     <dialog id="goalDialog">
       <form class="box" id="goalForm">
         <div class="row split">
-          <h2 id="goalTitle">编辑工作目标</h2>
+          <h2 id="goalTitle">编辑需求</h2>
           <button class="close" type="button" aria-label="关闭" data-close><i data-i="x"></i></button>
         </div>
-        <label>工作名称<input id="projectName" required /></label
-        ><label>目标与期限<textarea id="purposeInput" required rows="3"></textarea></label>
-        <label>共享材料位置<input id="place" /></label>
+        <label>项目或需求名称<input id="projectName" required /></label
+        ><label>需求与验收范围<textarea id="purposeInput" required rows="3"></textarea></label>
+        <label>仓库与工作副本<input id="place" /></label>
         <div id="goalChanges">
           <details open>
             <summary>目标变化影响哪些事项？</summary>

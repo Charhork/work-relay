@@ -1,0 +1,228 @@
+{
+  "title": "搜索结果 · 游标分页",
+  "purpose": "REQ-012 v2 · 规划对话确认末页规则，派发对话并行推进 API 与列表，联调后回传验收结果。",
+  "place": "示例仓库 search-app · feature/pagination",
+  "stages": [
+    "规划对话",
+    "派发与实现",
+    "分支验证",
+    "集成验收"
+  ],
+  "items": [
+    {
+      "id": "T1",
+      "name": "确认分页契约",
+      "owner": "规划对话",
+      "state": "done",
+      "needs": [],
+      "criteria": "按游标翻页，末页返回 nextCursor: null。",
+      "proof": "需求卡 REQ-012 v2 已确认加载下一页和末页行为。",
+      "next": "",
+      "ico": "graph",
+      "output": "docs/relay/需求卡.md"
+    },
+    {
+      "id": "T2",
+      "name": "实现游标接口",
+      "owner": "后端 Agent",
+      "state": "wait",
+      "needs": [
+        "T1"
+      ],
+      "criteria": "末页显式返回 null，不能省略 nextCursor。",
+      "proof": "响应实现已改，末页契约测试还没有结果。",
+      "next": "运行末页契约测试，核对空结果和最后一页。",
+      "ico": "code",
+      "base": "feature/pagination",
+      "writes": [
+        "api/search.ts"
+      ],
+      "verify": "pnpm test search-api"
+    },
+    {
+      "id": "T3",
+      "name": "准备列表夹具",
+      "owner": "前端 Agent",
+      "state": "done",
+      "needs": [
+        "T1"
+      ],
+      "criteria": "覆盖首屏、下一页、末页三个响应。",
+      "proof": "模拟响应采用 v2 的字段，尚未与真实接口联调。",
+      "next": "",
+      "ico": "layout",
+      "output": "web/tests/fixtures/pages.ts"
+    },
+    {
+      "id": "T4",
+      "name": "复验末页边界",
+      "owner": "测试 Agent",
+      "state": "todo",
+      "needs": [
+        "T2"
+      ],
+      "criteria": "空结果和末页都返回约定字段。",
+      "proof": "需等待后端提交可复测版本。",
+      "next": "复验首屏为空及翻至末页两条路径。",
+      "ico": "stamp",
+      "verify": "pnpm test search-contract"
+    },
+    {
+      "id": "T5",
+      "name": "接入列表翻页",
+      "owner": "前端 Agent",
+      "state": "doing",
+      "needs": [
+        "T3"
+      ],
+      "criteria": "保留已加载数据，末页不再发起请求。",
+      "proof": "组件使用夹具开发，真实响应待联调。",
+      "next": "验证快速连点只触发一次加载。",
+      "ico": "code",
+      "writes": [
+        "web/SearchList.vue"
+      ],
+      "verify": "pnpm test search-list"
+    },
+    {
+      "id": "T6",
+      "name": "验证真实搜索",
+      "owner": "派发对话",
+      "state": "todo",
+      "needs": [
+        "T4",
+        "T5"
+      ],
+      "criteria": "在同一候选提交从搜索框进入，翻页无重复，末页停止请求。",
+      "proof": "组件自测不能替代真实接口联验。",
+      "next": "记录候选提交和网络请求，向规划对话回传工程回执。",
+      "ico": "branch",
+      "verify": "pnpm test:e2e search",
+      "reviewer": "独立复验"
+    }
+  ],
+  "revision": 2,
+  "history": [
+    {
+      "at": "示例 · 第二轮",
+      "reason": "REQ-012 从 v1 升至 v2，末页必须显式返回 null。",
+      "changed": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "affected": [
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "before": {
+        "title": "搜索结果 · 游标分页",
+        "purpose": "REQ-012 v1 · 允许省略末页的 nextCursor。",
+        "place": "示例仓库 search-app · feature/pagination",
+        "stages": [
+          "规划对话",
+          "派发与实现",
+          "分支验证",
+          "集成验收"
+        ],
+        "items": [
+          {
+            "id": "T1",
+            "name": "确认分页契约",
+            "owner": "规划对话",
+            "state": "done",
+            "needs": [],
+            "criteria": "末页允许省略 nextCursor。",
+            "proof": "需求卡 v1，末页字段可省略。",
+            "next": "",
+            "ico": "graph",
+            "output": "docs/relay/需求卡.md"
+          },
+          {
+            "id": "T2",
+            "name": "实现游标接口",
+            "owner": "后端 Agent",
+            "state": "wait",
+            "needs": [
+              "T1"
+            ],
+            "criteria": "返回游标和分页数据。",
+            "proof": "旧测试只覆盖正常翻页。",
+            "next": "运行末页契约测试，核对空结果和最后一页。",
+            "ico": "code",
+            "base": "feature/pagination",
+            "writes": [
+              "api/search.ts"
+            ],
+            "verify": "pnpm test search-api"
+          },
+          {
+            "id": "T3",
+            "name": "准备列表夹具",
+            "owner": "前端 Agent",
+            "state": "done",
+            "needs": [
+              "T1"
+            ],
+            "criteria": "覆盖首屏、下一页、末页三个响应。",
+            "proof": "夹具基于旧契约生成。",
+            "next": "",
+            "ico": "layout",
+            "output": "web/tests/fixtures/pages.ts"
+          },
+          {
+            "id": "T4",
+            "name": "复验末页边界",
+            "owner": "测试 Agent",
+            "state": "todo",
+            "needs": [
+              "T2"
+            ],
+            "criteria": "验证正常翻页。",
+            "proof": "需等待后端提交可复测版本。",
+            "next": "复验首屏为空及翻至末页两条路径。",
+            "ico": "stamp",
+            "verify": "pnpm test search-contract"
+          },
+          {
+            "id": "T5",
+            "name": "接入列表翻页",
+            "owner": "前端 Agent",
+            "state": "doing",
+            "needs": [
+              "T3"
+            ],
+            "criteria": "保留已加载数据，末页不再发起请求。",
+            "proof": "组件使用夹具开发，真实响应待联调。",
+            "next": "验证快速连点只触发一次加载。",
+            "ico": "code",
+            "writes": [
+              "web/SearchList.vue"
+            ],
+            "verify": "pnpm test search-list"
+          },
+          {
+            "id": "T6",
+            "name": "验证真实搜索",
+            "owner": "派发对话",
+            "state": "todo",
+            "needs": [
+              "T4",
+              "T5"
+            ],
+            "criteria": "在同一候选提交从搜索框进入，翻页无重复，末页停止请求。",
+            "proof": "组件自测不能替代真实接口联验。",
+            "next": "记录候选提交和网络请求，向规划对话回传工程回执。",
+            "ico": "branch",
+            "verify": "pnpm test:e2e search",
+            "reviewer": "独立复验"
+          }
+        ]
+      }
+    }
+  ]
+}

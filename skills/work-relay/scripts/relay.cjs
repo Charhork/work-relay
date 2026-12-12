@@ -12,6 +12,8 @@ const Relay = (() => {
   const labels = { ...states, block: '受阻', check: '待复查' }
   const fields = [
     'owner',
+    'base',
+    'verify',
     'due',
     'proof',
     'criteria',
@@ -85,7 +87,7 @@ const Relay = (() => {
     return { byId, order, children, depth, downstream }
   }
   function snapshot(raw) {
-    if (!raw || !Array.isArray(raw.items)) throw Error('需要包含 items 数组的工作记录')
+    if (!raw || !Array.isArray(raw.items)) throw Error('需要包含 items 数组的开发记录')
     if (raw.format !== undefined && raw.format !== 1) throw Error('无法读取此数据格式版本')
     const revision = raw.revision ?? 1
     if (!Number.isSafeInteger(revision) || revision < 1) throw Error('revision 应为正整数')
@@ -106,7 +108,26 @@ const Relay = (() => {
         throw Error(name + ' 的 needs 应为无重复的编号数组')
       const verdict = text(item.verdict, 'verdict')
       if (!['', 'pass', 'revise'].includes(verdict)) throw Error(name + ' 的复核结论无效')
-      const n = { id, name, state, needs: [...needs], verdict }
+      const paths = item.writes ?? []
+      if (!Array.isArray(paths)) throw Error(name + ' 的 writes 应为相对文件路径数组')
+      const writes = [
+        ...new Set(
+          paths.map((raw) => {
+            const path = required(raw, 'writes')
+              .replaceAll('\\', '/')
+              .replace(/^(\.\/)+/, '')
+            if (
+              !path ||
+              /^(\/|[a-z]:)/i.test(path) ||
+              path.split('/').some((x) => !x || x === '..' || x === '.') ||
+              /[\r\n*?]/.test(path)
+            )
+              throw Error(name + ' 的 writes 请逐个填仓库相对文件路径')
+            return path
+          }),
+        ),
+      ]
+      const n = { id, name, state, needs: [...needs], verdict, writes }
       for (const f of fields) n[f] = text(item[f], f)
       if (n.updated && parseDate(n.updated) === null) throw Error('updated 需要 YYYY-MM-DD 日期')
       parseDate(n.due)
@@ -167,7 +188,29 @@ const Relay = (() => {
     const warn = (n, code, message) => issues.push({ id: n?.id || '', code, message })
     if (!doc.items.length) warn(null, 'empty', '还没有事项，先添加一项工作。')
     if (!doc.purpose) warn(null, 'purpose', '补充交付目的与完成条件。')
-    if (!doc.place) warn(null, 'place', '补充共享材料的位置。')
+    if (!doc.place) warn(null, 'place', '补充仓库或工作副本位置。')
+    // A completed task can still hold files until the owner explicitly releases them.
+    const claims = new Map()
+    for (const n of doc.items) {
+      for (const path of n.writes) {
+        if (!claims.has(path)) claims.set(path, [])
+        claims.get(path).push(n)
+      }
+    }
+    for (const [path, tasks] of claims) {
+      if (tasks.length < 2 || (tasks[0].owner && tasks.every((t) => t.owner === tasks[0].owner))) continue
+      for (const n of tasks) {
+        const others = tasks.filter((t) => t !== n && (!n.owner || n.owner !== t.owner))
+        warn(
+          n,
+          'write-conflict',
+          path +
+            ' 同时登记在 ' +
+            others.map((t) => t.id + '（' + (t.owner || '未定') + '）').join('、') +
+            '。先协调唯一写入方。',
+        )
+      }
+    }
     const names = new Map()
     for (const id of g.order) {
       const n = g.byId.get(id),
@@ -184,7 +227,7 @@ const Relay = (() => {
       if (!n.criteria) warn(n, 'criteria', '缺少完成条件。')
       if (n.pending) warn(n, 'changed', '要求或前置结果已变更，旧结论待复查。')
       if (n.state === 'done' && incomplete(n))
-        warn(n, 'evidence', '完成记录不全，请补负责人、条件、依据或指定复核人的结论。')
+        warn(n, 'evidence', '请补充负责人、验收条件、验证结果或指定复核人的结论。')
       if (gaps.length && ['doing', 'review', 'done'].includes(n.state))
         warn(n, 'conflict', '前置尚未通过，当前进度需要核实。')
       if (n.owner && n.reviewer === n.owner)
@@ -241,7 +284,7 @@ const Relay = (() => {
         continue
       }
       if (!eq(n, old)) changed.add(n.id)
-      if (['name', 'needs', 'criteria'].some((k) => !eq(n[k], old[k]))) {
+      if (['name', 'needs', 'criteria', 'base', 'verify'].some((k) => !eq(n[k], old[k]))) {
         direct.add(n.id)
         roots.add(n.id)
       }
@@ -338,13 +381,17 @@ const Relay = (() => {
         s = g.status.get(id)
       const who = n.owner || '负责人待定'
       assignments.push(
-        n.name +
+        n.id +
+          ' ' +
+          n.name +
           '（' +
           who +
           '，' +
           (n.state === 'offered' ? '待接手' : labels[s]) +
           '）' +
-          (n.output ? '见' + n.output : ''),
+          (n.base ? ' 基线 ' + n.base : '') +
+          (n.writes.length ? ' 独占 ' + n.writes.join('、') : '') +
+          (n.output ? ' 见' + n.output : ''),
       )
       if (s === 'done') facts.push(n.name + (n.reviewer === n.owner ? '已自查，' : '已核对，') + n.proof)
       else if (s === 'block') {
@@ -365,14 +412,19 @@ const Relay = (() => {
                 : n.next || n.name),
         )
       }
+      if (n.verify) facts.push(n.id + ' 验证命令「' + n.verify + '」')
       if (n.delivery) facts.push(n.name + '交付记录为「' + n.delivery + '」')
     }
+    const conflicts = g.issues.filter((e) => e.code === 'write-conflict')
+    if (conflicts.length)
+      actions.unshift('先解决写入冲突，' + conflicts.map((e) => e.id + ' ' + e.message).join('；'))
     return [
       '目标｜' + doc.title + '（第 ' + doc.revision + ' 版） ' + (doc.purpose || '目标待确认'),
-      '位置与归属｜' + (doc.place || '材料位置待补') + '。' + assignments.join('；'),
+      '位置与归属｜' + (doc.place || '仓库位置待补') + '。' + assignments.join('；'),
       '依据与缺口｜' + (facts.map(line).join('；') || '暂无已核实依据'),
       '下一步｜' +
-        (actions.map(line).join('；') || (doc.items.length ? '核对交付及收讫记录。' : '先明确分工。')),
+        (actions.map(line).join('；') ||
+          (doc.items.length ? '核对集成提交、验收与发布状态。' : '先明确分工。')),
     ]
       .map((s) => s.replace(/\s+/g, ' '))
       .join('\n')
@@ -397,15 +449,18 @@ const Relay = (() => {
         '### ' + esc(n.id + ' · ' + n.name + ' · ' + labels[g.status.get(id)]),
         [
           ['负责人', n.owner],
+          ['代码基线', n.base],
+          ['当前独占文件', n.writes.join('、')],
+          ['验证命令', n.verify],
           ['约定时间', n.due],
           ['前置', n.needs.join('、')],
           ['完成条件', n.criteria],
-          ['成果位置', n.output || doc.place],
+          ['改动与产物', n.output || doc.place],
           ['依据', n.proof],
           [n.reviewer && n.owner === n.reviewer ? '自查人' : '复核人', n.reviewer],
           ['复核意见', n.review],
           ['复核结论', n.verdict === 'pass' ? '通过' : n.verdict === 'revise' ? '需调整' : ''],
-          ['发送与收讫', n.delivery],
+          ['合入与发布', n.delivery],
           ['下一步', n.next],
         ]
           .map(([k, v]) => '- ' + k + '｜' + esc(v || '未记录'))
@@ -415,7 +470,7 @@ const Relay = (() => {
     rows.push(
       '## 巡检 · ' + g.asOf,
       g.issues.map((i) => '- ' + esc((i.id ? i.id + ' · ' : '') + i.message)).join('\n') ||
-        '本次规则检查未发现提醒，仍需按完成条件复核。',
+        '本次巡检没有提醒，仍需核对实际 diff 和测试结果。',
       '## 历史',
     )
     for (const h of [...doc.history].reverse())

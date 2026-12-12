@@ -89,31 +89,38 @@ def verify(page, folder, shots):
     assert page.locator(".node.dim").count() == 3
     page.click("#filter")
     page.click("#history")
-    assert "24 人改为 32 人" in page.inner_text("#panelBody")
+    assert "末页必须显式返回 null" in page.inner_text("#panelBody")
     with page.expect_download() as dl:
         page.click('[data-old="0"]')
     old = json.loads(dl.value.path().read_text())
-    assert old["revision"] == 1 and "24 人" in old["purpose"] and not old["history"]
+    assert old["revision"] == 1 and "允许省略" in old["purpose"] and not old["history"]
     dismiss()
     page.select_option("#role", "do")
-    page.select_option("#people", "小林")
+    page.select_option("#people", "前端 Agent")
     page.click("#listBtn")
-    assert page.locator(".listrow").count() == 1 and "补印" in page.inner_text("#table")
+    assert page.locator(".listrow").count() == 1 and "接入列表翻页" in page.inner_text(
+        "#table"
+    )
     page.select_option("#scenes", "1")
-    page.select_option("#role", "review")
-    assert "核对北店与西店" in page.inner_text("#table")
+    page.select_option("#role", "plan")
+    assert "复验正常重试" in page.inner_text("#table")
     page.select_option("#scenes", "2")
     page.click("#audit")
-    assert "尚未指定负责人" in page.inner_text("#panelBody")
+    assert "src/router.ts" in page.inner_text("#panelBody")
     page.click('[data-issue="T2"]')
-    assert "核对甲方运费" in page.inner_text("#detail")
+    assert "迁移设置路由" in page.inner_text("#detail")
+    page.click("#edit")
+    assert "src/router.ts" in page.input_value("#writes")
+    page.fill("#writes", "src/settings.ts")
+    page.click("#editForm button[type=submit]")
+    assert page.inner_text("#audit").endswith("0")
     page.select_option("#scenes", "0")
     page.click("#mapBtn")
     page.click("#edit")
     page.select_option("#state", "done")
     page.click("#editForm button[type=submit]")
     assert page.locator("#editDialog").is_visible()
-    proof = "场地方书面回复确认可容纳 36 人，满足 32 人的要求。"
+    proof = "示例测试回执，空结果和末页都返回 nextCursor: null。"
     page.fill("#proof", proof)
     page.fill("#next", "")
     page.click("#editForm button[type=submit]")
@@ -128,16 +135,21 @@ def verify(page, folder, shots):
     assert json.loads(js.read_text())["revision"] == 3
     md = save("#md", "record.md")
     assert proof in md.read_text()
+    assert (
+        "pnpm test search-api" in md.read_text() and "api/search.ts" in md.read_text()
+    )
+    assert "api/search.ts" in memo and "feature/pagination" in memo
     html = save("#save", "saved.html")
-    assert "门店月报汇总" not in html.read_text()
+    assert "客户端 · 取消重试" not in html.read_text()
+    page.on("dialog", lambda d: d.accept())
     page.goto(html.as_uri())
     page.click('[data-node="T2"].node')
     assert page.inner_text("#count") == "3 / 6 项" and proof in page.inner_text(
         "#detail"
     )
     page.click("#goal")
-    page.fill("#purposeInput", "仍为 32 人，场地增加无障碍通道要求。")
-    page.fill("#why", "会务组新增通道要求。")
+    page.fill("#purposeInput", "增加服务端查询次数限制，响应契约不变。")
+    page.fill("#why", "服务端新增查询次数限制。")
     for cb in page.locator("#affected input:not([value=T2])").all():
         cb.uncheck()
     page.click("#goalForm .primary")
@@ -145,29 +157,29 @@ def verify(page, folder, shots):
     assert "受阻" in page.inner_text('[data-node="T4"].node')
     assert "进行中" in page.inner_text('[data-node="T5"].node')
     page.click("#history")
-    assert "会务组新增通道要求" in page.inner_text("#panelBody")
+    assert "服务端新增查询次数限制" in page.inner_text("#panelBody")
     dismiss()
     page.click("#edit")
-    page.fill("#proof", "收到回复，会议室可容纳 36 人，入口有无障碍通道。")
-    page.fill("#review", "已核对通道和座位，满足 32 人要求。")
+    page.fill("#proof", "服务端查询次数回归通过，末页仍显式返回 null。")
+    page.fill("#review", "已复验查询次数和末页响应。")
     page.check("#ack")
     page.click("#editForm button[type=submit]")
     assert page.inner_text("#count") == "3 / 6 项"
     page.click("#files")
     page.click("#create")
-    page.fill("#projectName", "新建工作")
-    page.fill("#purposeInput", "出具报价")
+    page.fill("#projectName", "新建项目")
+    page.fill("#purposeInput", "增加 API 分页")
     page.click("#goalForm .primary")
     page.click("#first")
-    page.fill("#taskName", "核对税费")
-    page.fill("#criteria", "含税价")
-    page.fill("#owner", "小安")
+    page.fill("#taskName", "实现游标")
+    page.fill("#criteria", "包含下一页游标")
+    page.fill("#owner", "接口 Agent")
     page.click("#editForm button[type=submit]")
     check_nodes(1)
     load({"title": "不可导入", "items": [{"name": "环", "id": "a", "needs": ["a"]}]})
     expect(page.locator("#panelDialog .error")).to_contain_text("循环依赖")
     dismiss()
-    assert page.inner_text("#title") == "新建工作"
+    assert page.inner_text("#title") == "新建项目"
     x = '</script><img src="x" onerror="window.broken=1">'
     items = [{"name": "结果", "id": "end", "needs": ["1", "2", "3", "4", "5"]}]
     for i in range(1, 6):
@@ -193,7 +205,6 @@ def verify(page, folder, shots):
         check=True,
     )
     page.set_viewport_size({"width": 1440, "height": 936})
-    page.on("dialog", lambda d: d.accept())
     page.goto((folder / "release/work-relay.html").as_uri())
     check_nodes(5)
     assert page.inner_text("#count") == "4 / 5 项"

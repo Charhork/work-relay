@@ -1,60 +1,60 @@
-# 从材料生成工作图谱
+# 从开发看板生成依赖图
 
-先确定本次交付目标。每项工作写明一个能验收的结果，把确实需要等待的前置事项写进 `needs`。只因它们在同一份会议纪要里先后出现，无需连线。遇到「建议小王来做」时，负责人可以记为小王，状态为 `offered`。已有指定表格时保持原编号。
+派发对话维护一个仓库的当前开发记录。规划对话从需求卡提供编号、版本、验收条件和复验结论。已有看板就沿用，图谱是它的可视化快照。若用 JSON 作看板，派发方统一合入变更，其他会话只回传各自的结果。
 
-## 最小输入
+## 输入示例
 
 ```json
 {
-  "title": "培训筹备",
-  "purpose": "周四前交付座位图，按报名表安排 32 人。",
-  "place": "会务共享文件夹",
+  "title": "REQ-012 · 搜索结果翻页",
+  "purpose": "需求 v2，末页返回 nextCursor: null，页面停止发起请求。",
+  "place": "search-app / feature/pagination",
   "items": [
-    {"id":"场地","name":"核实容量","owner":"小周","state":"wait","criteria":"场地方书面确认能容纳 32 人","proof":"旧订单只预留 24 席","next":"向场地方核实加座"},
-    {"id":"座位","name":"更新座位图","needs":["场地"],"owner":"阿宁","criteria":"图中有 32 个座位","next":"按确认结果排座"}
+    {"id":"api","name":"实现游标接口","owner":"后端 Agent","state":"doing","base":"feature/pagination","writes":["api/search.ts"],"criteria":"末页显式返回 null","verify":"pnpm test search-api","next":"补空结果与末页契约测试"},
+    {"id":"e2e","name":"从搜索页联验","owner":"派发对话","needs":["api"],"criteria":"滚动到末页后不再请求","next":"对照网络记录复验"}
   ]
 }
 ```
 
-也可参考[培训筹备](../examples/training.json)、[门店月报](../examples/monthly.json)、[供应商比选](../examples/quotes.json)。它们只作格式和场景示例。
+[接口与前端并行](../examples/pagination.json) · [请求取消回归](../examples/retry.json) · [共享路由文件冲突](../examples/ownership.json)。这些仓库、路径和命令用于演练，实际使用请从目标仓库取证。
 
-## 生成
+## 生成与修订
 
-命令使用 Node.js 22，无需安装依赖。示例从技能目录运行，实际调用时将脚本路径解析到本技能，把输入与输出放在用户的工作位置。
-
-```sh
-node scripts/render.cjs 工作.json 第一次交付
-node scripts/render.cjs --examples 示例目录
-```
-
-第一条输出 `work-relay.html`、`work-relay.json`、`work-relay.md` 和 `handoff.txt`。第二条只生成带三个示例的 HTML。生成器会拒绝覆盖已有同名成果。无命令行时，用户可在离线页面的「工作文件」里导入 JSON。
-
-## 在原任务上修订
-
-复制最新 `work-relay.json` 为草稿，保留当前 `revision`、历史、稳定编号和未受影响的记录。按事实修改草稿，上一版文件保持原样。使用新的输出目录。
+以下命令从技能目录运行，使用 Node.js 22。实际使用时将脚本解析到技能安装位置，输入、输出放在项目允许的位置。
 
 ```sh
-node scripts/render.cjs 修改稿.json 第二次交付 --previous 第一次交付/work-relay.json --reason "会务组确认人数增加"
+node scripts/render.cjs examples/pagination.json demo-v1
+node scripts/render.cjs --examples demos
 ```
 
-- 要求变化时默认检查全部事项。明确只有部分目标变化时，追加 `--scope 场地,座位` 指定目标变更直接影响的编号。前置变更、条件变化和已交付结果的变化会单独沿依赖传播。换人需核实接手，不可保持原样直接换掉进行中的负责人。
-- 查看导出文档中的影响范围与待复查项。复查完成且有依据时，在后续草稿中写明新的 `review` 和实际结果，存在指定复核人时还需明确的 `verdict: "pass"`，再用 `--ack 场地` 清除对应的复查提醒。多个编号用英文逗号分隔。未核实的事项保持待复查。
-- 版本号记录整份工作的修订次数。历史保留每次修订前的快照。不要用同一版本号推断两个独立副本完全一致，合并前先核对差异，指定一份当前记录。
-- 打开 HTML 后的修改只存在当前页面。导出 JSON 或另存 HTML 才能接续。全量导出包含所有角色的材料和过往记录。避免把无权分享的资料放进任何一版。
+第一条输出 `work-relay.html`、`work-relay.json`、`work-relay.md` 和 `handoff.txt`。第二条生成带三个案例的离线 HTML。输出目录有同名文件时停止，保留原成果。
 
-## 字段与约束
+将最新的 `work-relay.json` 复制为草稿，仅修改发生变化的事实，保留编号和原 `revision`。下例假设修改只影响服务端，`T2` 沿用分页案例中的编号。
 
-每份记录都应有 `title` 和 `items`。允许空数组。用 `purpose` 记录目标、使用者及期限，`place` 指明材料位置，`stages` 可选，按依赖深度给各列起名。
+```sh
+node scripts/render.cjs draft.json demo-v2 --previous demo-v1/work-relay.json --reason "增加服务端查询次数限制" --scope T2
+```
 
-| 字段 | 如何填写 |
+- `purpose` 改变时默认对全部任务评估影响，`--scope T2,T3` 指定目标变化直接影响的编号。条件、代码基线、验证命令、依赖和已交付结果的变化会单独计算。程序沿变更前后的依赖图标记需复查的工作，保留旧证据。
+- 复查完成后，在新草稿写下实际结果与新的 `review`。指定复核人时还需其明确通过，记录 `verdict` 为 `pass`。在下一次修订时用 `--ack T2` 确认复查，前项未通过时不能解除后项复查。多个编号用英文逗号分隔。
+- `revision` 是协作记录版本。需求版本写进任务卡与 `purpose`，代码版本写进 `base` 或 `proof`。三者分别核对。两个副本即使版本号相同也要检查分支、提交和在途差异。
+- HTML 修改后需另存或导出 JSON。角色筛选只控制显示，所有快照都保留完整历史，分享前检查敏感信息。
+
+## 字段
+
+顶层 `title` 和 `items` 必填。允许从空数组开始。用 `purpose` 记录需求版本和验收目标，`place` 记录仓库与工作副本，`stages` 可选，按依赖深度命名各列。
+
+| 任务字段 | 如何填写 |
 | --- | --- |
-| `id`、`name` | 必填文字，编号唯一。依赖通过编号关联，不用数组位置。 |
-| `needs` | 前置编号的数组，省略表示独立事项。禁止环、未知编号和重复引用。 |
-| `owner`、`due`、`updated` | 负责人、约定时间、上次变动日期。未知时留空。仅 YYYY-MM-DD 参与日期计算，`due` 也可填「周五上午」等文字。 |
+| `id`、`name` | 必填文字。固定编号和工作包名称，修订不换号。 |
+| `needs` | 前置编号数组。只记录真正阻止实施或验收的依赖。禁止环、未知编号和重复引用。 |
+| `owner`、`base` | 唯一写入方和分支、提交或可复现快照。尚未确认接手时用 `offered`。 |
+| `writes` | 当前独占文件的仓库相对路径数组。每个路径对应一个文件。交还后显式移除，已改文件留在 `output`。 |
 | `state` | `todo` 待开始、`offered` 待接手、`accepted` 已接手、`doing` 进行中、`wait` 待确认、`review` 待复核、`done` 已完成。受阻与待复查由程序推导。 |
-| `criteria`、`proof`、`output`、`next` | 完成条件、实际依据和缺口、成果位置、下一步。已有依据要保留来源、时间与适用范围。 |
-| `reviewer`、`review`、`verdict` | 复核人、意见和结论。未知留空。明确通过写 `pass`，退回写 `revise`。自查不得标为独立复核。 |
-| `delivery` | 实际批准、发送和收讫等事实及来源。任何进度都不自动代表已发送或已批准。 |
-| `format`、`revision`、`history`、`pending` | 生成器维护的格式版本、记录版本、历史以及事项复查标记。新建可省略，续接使用最新导出的记录。 |
+| `criteria`、`verify`、`proof` | 验收条件、可复验命令、该版本的真实结果及未验范围。命令作为文字显示，不会被图谱执行。 |
+| `output`、`delivery`、`next` | 改动位置及产物、实际合入与发布状态、下一步。 |
+| `reviewer`、`review`、`verdict` | 复核人、意见与结论。明确通过写 `pass`，要求返工写 `revise`。同人只算自测。 |
+| `due`、`updated` | 期限与上次变动日期。仅 YYYY-MM-DD 参与日期计算。 |
+| `format`、`revision`、`history`、`pending` | 格式版本、记录版本、历史与复查标记，由生成器维护。 |
 
-所有视图读取同一份工作记录。巡检只检查可计算的线索，包括同名、缺少责任或依据、前置未满足、超期和等待满七天。不同口径的数字、反馈真伪和授权范围需由人核对。
+写入冲突按同一份记录里不同负责人声明的相同文件路径提示。比较时统一斜杠、去掉开头的 `./`，区分大小写。没有目录递归、通配符或跨副本锁。遇到提醒，由派发方先核对实际 diff 和原负责人是否释放，再调整归属。

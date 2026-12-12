@@ -16,7 +16,7 @@ function page(docs) {
 function main(args) {
   const [input, dest, ...rest] = args
   if (!input || !dest)
-    throw Error('用法：node render.cjs 工作.json 输出目录 [--previous 旧版.json --reason 变更说明]')
+    throw Error('用法：node render.cjs 任务.json 输出目录 [--previous 旧版.json --reason 变更说明]')
   const opt = {}
   for (let i = 0; i < rest.length; i += 2) {
     if (!['--previous', '--reason', '--ack', '--scope'].includes(rest[i]) || !rest[i + 1])
@@ -27,7 +27,7 @@ function main(args) {
   let docs
   if (input === '--examples') {
     if (rest.length) throw Error('示例模式无需变更参数')
-    docs = ['training', 'monthly', 'quotes'].map((name) =>
+    docs = ['pagination', 'retry', 'ownership'].map((name) =>
       Relay.read(JSON.parse(source('../examples/' + name + '.json'))),
     )
   } else {

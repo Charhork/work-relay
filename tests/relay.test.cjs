@@ -8,14 +8,14 @@ const R = require('../skills/work-relay/scripts/relay.cjs')
 const { page } = require('../skills/work-relay/scripts/render.cjs')
 const done = (id, needs = []) => ({
   id,
-  name: '事项' + id,
-  owner: '小李',
-  criteria: '数量与清单相符',
+  name: '任务' + id,
+  owner: '开发 Agent',
+  criteria: '字段与接口契约一致',
   state: 'done',
   needs,
-  proof: '盘点单已核对',
+  proof: '契约测试通过',
 })
-const work = (items) => R.read({ title: '物料交接', purpose: '按清单交接', place: '办公室', items })
+const work = (items) => R.read({ title: '接口联调', purpose: '按契约实现', place: 'src/client.ts', items })
 const update = (doc, fn, opt = {}) => {
   const draft = structuredClone(doc)
   fn(draft)
@@ -40,7 +40,7 @@ test('拒绝重复编号、悬空引用、循环与损坏的历史', () => {
 })
 test('上游证据变化使传递依赖待复查，独立支线仍通过，历史不丢失', () => {
   const base = work([done('A'), done('B', ['A']), done('C', ['B']), done('D')])
-  const doc = update(base, (d) => (d.items[0].proof = '数量有变化'))
+  const doc = update(base, (d) => (d.items[0].proof = '字段已变化'))
   assert.equal(doc.revision, 2)
   assert.deepEqual(doc.history[0].before, R.snapshot(base))
   assert.equal(doc.items[1].proof, base.items[1].proof)
@@ -49,7 +49,7 @@ test('上游证据变化使传递依赖待复查，独立支线仍通过，历�
   assert.equal(R.analyze(doc).status.get('D'), 'done')
   assert.deepEqual(doc.history[0].affected, ['A', 'B', 'C'])
   assert.throws(() => update(doc, (d) => (d.items[1].review = '先复核 B'), { ack: ['B'] }), /前置/)
-  const confirmed = update(doc, (d) => (d.items[0].review = '核对新数量'), { ack: ['A'] })
+  const confirmed = update(doc, (d) => (d.items[0].review = '已复验新字段'), { ack: ['A'] })
   assert.equal(R.analyze(confirmed).status.get('A'), 'done')
   assert.equal(R.analyze(confirmed).status.get('B'), 'check')
   assert.deepEqual(R.read(JSON.parse(JSON.stringify(confirmed))), confirmed)
@@ -70,35 +70,36 @@ test('目标局部变化仅影响选定分支，删除前项也要复查', () =>
 })
 test('已有依据的已接手工作改条件后不能用旧结论直接关单', () => {
   const base = work([{ ...done('A'), state: 'accepted' }])
-  const changed = update(base, (d) => (d.items[0].criteria = '补印两份'))
+  const changed = update(base, (d) => (d.items[0].criteria = '补测空响应'))
   assert.equal(changed.items[0].pending, true)
   assert.throws(() => update(changed, (d) => (d.items[0].state = 'done')), /完成/)
 })
 test('换手、无人跟进及待接手被依赖阻塞时如实记录', () => {
   const base = work([
     { ...done('A'), state: 'doing' },
-    { ...done('B', ['A']), state: 'offered', owner: '小张' },
+    { ...done('B', ['A']), state: 'offered', owner: '前端 Agent' },
   ])
-  assert.match(R.handoff(base), /确认小张是否接手/)
+  assert.match(R.handoff(base), /确认前端 Agent是否接手/)
   assert.equal(R.analyze(base).status.get('B'), 'block')
-  for (const who of ['', '小王']) assert.throws(() => update(base, (d) => (d.items[0].owner = who)), /换人/)
-  const newOwner = update(base, (d) => Object.assign(d.items[0], { owner: '小陈', state: 'offered' }))
+  for (const who of ['', '后端 Agent'])
+    assert.throws(() => update(base, (d) => (d.items[0].owner = who)), /换人/)
+  const newOwner = update(base, (d) => Object.assign(d.items[0], { owner: '请求 Agent', state: 'offered' }))
   assert.equal(R.analyze(newOwner).status.get('A'), 'offered')
 })
-test('未复核、缺证据与明确退回均不计完成，审批和收讫不能推断', () => {
+test('未复核、缺证据与明确退回均不计完成，合入和发布不能推断', () => {
   const rows = [
     { ...done('1'), proof: '' },
-    { ...done('2'), reviewer: '小赵', review: '需调整', verdict: 'revise' },
-    { ...done('3'), reviewer: '小赵', review: '已查看' },
+    { ...done('2'), reviewer: '复验 Agent', review: '需调整', verdict: 'revise' },
+    { ...done('3'), reviewer: '复验 Agent', review: '已查看' },
   ]
   assert.deepEqual([...R.analyze(work(rows)).status.values()], ['check', 'check', 'check'])
   assert.equal(R.analyze(work([{ ...rows[2], verdict: 'pass' }])).status.get('3'), 'done')
-  assert.doesNotMatch(R.handoff(work(rows)), /已收讫|已审批|已核对，/)
+  assert.doesNotMatch(R.handoff(work(rows)), /已合入|已发布|已核对，/)
 })
 test('巡检识别同名、无人负责、缺下一步、逾期与七天等待，文字日期不误报', () => {
   const doc = work([
     { ...done('A'), state: 'wait', updated: '2026-12-05', due: '2026-12-10', owner: '' },
-    { ...done('B'), state: 'todo', name: '事项 A', due: '周四' },
+    { ...done('B'), state: 'todo', name: '任务 A', due: '周四' },
   ])
   const g = R.analyze(doc, '2026-12-12')
   assert.deepEqual(
@@ -109,21 +110,21 @@ test('巡检识别同名、无人负责、缺下一步、逾期与七天等待�
   assert(!R.analyze(doc, '2026-12-11').issues.some((e) => e.code === 'stale'))
 })
 test('交接严格四行，输出页面转义记录，Markdown 保留依据', () => {
-  const text = '资料袋</script><img src=x> &\n下一行'
+  const text = '文件名</script><img src=x> &\n下一行'
   const d = work([{ ...done('a'), proof: text }])
   assert.equal(R.handoff(d).split('\n').length, 4)
   assert(!page([d]).includes('</script><img'))
-  assert(R.markdown(d).includes('资料袋&lt;/script>'))
+  assert(R.markdown(d).includes('文件名&lt;/script>'))
 })
 test('三份示例的汇总不越过缺失依赖，真实待办可接续', () => {
-  const [a, b, c] = ['training', 'monthly', 'quotes'].map((k) =>
+  const [a, b, c] = ['pagination', 'retry', 'ownership'].map((k) =>
     R.read(require('../skills/work-relay/examples/' + k + '.json')),
   )
   assert.equal(R.analyze(a).status.get('T4'), 'block')
   assert.equal(R.analyze(a).status.get('T5'), 'doing')
   assert.equal(R.analyze(b).status.get('T2'), 'offered')
-  assert.match(R.handoff(b), /确认小陈是否接手/)
-  assert(R.analyze(c).issues.some((e) => e.code === 'owner'))
+  assert.match(R.handoff(b), /确认请求 Agent是否接手/)
+  assert(R.analyze(c).issues.some((e) => e.code === 'write-conflict'))
 })
 test('命令行生成、接续、检查基线且不覆盖已有结果', (t) => {
   const tmp = mkdtempSync(join(tmpdir(), 'pytest_relay_'))
@@ -153,15 +154,52 @@ test('命令行生成、接续、检查基线且不覆盖已有结果', (t) => {
   )
 })
 
-test('受阻记录保留口径提示，待接手的建议不得当成已分派', () => {
-  const doc = R.read(require('../skills/work-relay/examples/monthly.json'))
+test('受阻记录保留测试边界，待接手的建议不得当成已分派', () => {
+  const doc = R.read(require('../skills/work-relay/examples/retry.json'))
   const summary = R.handoff(doc)
-  assert.match(summary, /不能将 7 件作为整月总量/)
-  assert.match(summary, /安排建议为「联系南店补交/)
+  assert.match(summary, /旧用例只覆盖超时/)
+  assert.match(summary, /安排建议为「确认写入权/)
 })
 test('同人复核只计自查，显示独立复核提醒', () => {
-  const doc = work([{ ...done('A'), reviewer: '小李', review: '本人盘点', verdict: 'pass' }])
+  const doc = work([{ ...done('A'), reviewer: '开发 Agent', review: '本人执行', verdict: 'pass' }])
   assert(R.analyze(doc).issues.some((x) => x.code === 'self'))
   assert.match(R.handoff(doc), /已自查/)
   assert.match(R.markdown(doc), /自查人/)
+})
+
+test('文件归属按仓库相对路径比对，改为完成也不自动释放', () => {
+  const doc = work([
+    {
+      ...done('API'),
+      owner: 'A',
+      writes: ['./src/router.ts', 'src/router.ts'],
+      base: 'main @ abc',
+      verify: 'node --test',
+    },
+    { ...done('UI'), owner: 'B', state: 'doing', writes: ['src\\router.ts', 'src/ui.ts'] },
+  ])
+  const conflicts = (d) => R.analyze(d).issues.filter((x) => x.code === 'write-conflict')
+  assert.deepEqual(
+    conflicts(doc).map((x) => x.id),
+    ['API', 'UI'],
+  )
+  assert.match(R.handoff(doc), /先解决写入冲突/)
+  assert.match(R.markdown(doc), /node --test/)
+  const released = update(doc, (d) => (d.items[0].writes = []))
+  assert.deepEqual(conflicts(released), [])
+  assert.equal(R.analyze(released).status.get('API'), 'done')
+  assert.deepEqual(released.history[0].before.items[0].writes, ['src/router.ts'])
+  assert.deepEqual(conflicts(work(doc.items.map((n) => ({ ...n, owner: 'A' })))), [])
+  for (const path of ['../app.ts', '/src/router.ts', 'src/*.ts'])
+    assert.throws(() => work([{ ...done('T'), writes: [path] }]), /相对文件路径/)
+})
+test('切换候选提交或更改验证命令后，旧证据不能直接复用', () => {
+  const d = work([done('A'), done('B', ['A']), done('C')])
+  for (const k of ['base', 'verify']) {
+    const next = update(d, (x) => (x.items[0][k] = 'changed'))
+    const states = R.analyze(next).status
+    assert.equal(states.get('A'), 'check')
+    assert.equal(states.get('B'), 'block')
+    assert.equal(states.get('C'), 'done')
+  }
 })

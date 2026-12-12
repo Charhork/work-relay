@@ -86,7 +86,7 @@ function person(n) {
     '<span class="person"><span class="avatar a' +
     (Array.from(who).reduce((a, b) => a + b.codePointAt(0), 0) % 5) +
     '" aria-hidden="true">' +
-    E([...who].at(-1)) +
+    E([...who][0]) +
     '</span><span>' +
     E(who) +
     '</span></span>'
@@ -128,14 +128,9 @@ function matches(n) {
   if (who && n.owner !== who && n.reviewer !== who) return false
   switch (role) {
     case 'plan':
-      return g.issues.some((e) => e.id === n.id) || ['block', 'offered', 'wait', 'check'].includes(s)
+      return g.issues.some((e) => e.id === n.id) || ['done', 'review', 'wait', 'check'].includes(s)
     case 'do':
-      return ['doing', 'accepted', 'todo', 'wait', 'offered'].includes(s) && (!who || who === n.owner)
-    case 'review':
-      return (
-        ['review', 'check', 'done'].includes(s) &&
-        (!who || who === n.reviewer || (!n.reviewer && who === n.owner))
-      )
+      return s !== 'done' || g.issues.some((e) => e.id === n.id)
     default:
       return true
   }
@@ -166,9 +161,7 @@ function render(focusFilter = false) {
       : doc.items.map((_, i) => '<span class="' + (i < done ? 'full' : '') + '"></span>').join('')
   $('scope').textContent = trace
     ? '正在追踪选中事项'
-    : { plan: '关注依赖、确认项与提醒', do: '显示当前可跟进事项', review: '查看待复核与已有结论', all: '' }[
-        role
-      ]
+    : { plan: '核对需求、待决项与验收证据', do: '跟进接单、依赖和工程验收', all: '' }[role]
   $('mapBtn').setAttribute('aria-pressed', !listing)
   $('listBtn').setAttribute('aria-pressed', listing)
   $('filter').setAttribute('aria-pressed', trace)
@@ -199,7 +192,7 @@ function render(focusFilter = false) {
         '" class="s' +
         (i % 6) +
         cls
-      const date = '<span class="time">' + E(n.due || '时间待定') + '</span>'
+      const date = '<span class="time">' + E(n.due || (listing ? '—' : n.id)) + '</span>'
       if (listing)
         return (
           start +
@@ -249,7 +242,7 @@ function render(focusFilter = false) {
   if (!total || (!visible.size && chosen && !trace)) {
     $('detail').innerHTML =
       '<div class="blank">' +
-      (total ? '此视角下没有匹配事项。' : '在上方新增事项，或从工作文件导入。') +
+      (total ? '此视角下没有匹配事项。' : '在上方新增事项，或从项目文件导入。') +
       '</div>'
   } else detail(affected)
   if (!listing) layout()
@@ -277,19 +270,22 @@ function detail(affected) {
     : s === 'done'
       ? affected.length
         ? '本项已核对，继续查看后续事项。'
-        : '按约定核实实际交付与收讫。'
+        : '核对集成提交、验收与发布状态。'
       : s === 'check'
-        ? '前项、要求或证据有变化，请复查后填写新的意见。'
+        ? '请核对代码、前置任务和验证结果，再记录复查意见。'
         : s === 'offered'
           ? '先确认' + (n.owner || '负责人') + '是否接手。' + n.next
           : n.next || '请补充下一步安排。'
   const rows = [
-    ['完成条件', n.criteria],
+    ['代码基线', n.base],
+    ['当前独占', n.writes.join('、')],
+    ['验证命令', n.verify],
+    ['验收条件', n.criteria],
     ['位置', n.output || doc.place],
     [n.reviewer && n.owner === n.reviewer ? '自查人' : '复核人', n.reviewer],
     ['复核意见', n.review],
     ['复核结论', n.verdict === 'pass' ? '通过' : n.verdict === 'revise' ? '需调整' : ''],
-    ['发送与收讫', n.delivery],
+    ['合入与发布', n.delivery],
     ['最近更新', n.updated],
   ]
   let nav = visible.has(chosen) ? [...visible] : g.order
@@ -310,13 +306,14 @@ function detail(affected) {
     '</h2><div class="row meta">' +
     person(n) +
     '<span class="time">' +
-    icon('time') +
-    E(n.due || '时间待定') +
+    icon(n.due ? 'time' : 'branch') +
+    E(n.due || n.id) +
     '</span></div></div>' +
     '<div class="info"><h3>' +
     icon('file') +
-    '核对依据</h3><p>' +
+    '验证结果</h3><p>' +
     E(n.proof || '尚未记录') +
+    (n.writes.length ? '<br><b>独占文件</b>　' + E(n.writes.join('、')) : '') +
     '</p></div><div class="next"><h3>' +
     icon('next') +
     '下一步</h3><p>' +
@@ -330,8 +327,8 @@ function detail(affected) {
     (links(affected.length ? affected : n.needs) || '<p class="smallnote">无依赖</p>') +
     '</div>' +
     '<details class="evidence" ' +
-    ($('role').value === 'review' ? 'open' : '') +
-    '><summary>完成条件与复核记录</summary><p>' +
+    ($('role').value === 'plan' ? 'open' : '') +
+    '><summary>代码基线、验证与复核</summary><p>' +
     E(n.id) +
     ' · 原始进度 ' +
     states[n.state] +
@@ -478,7 +475,7 @@ function mutate(raw, options, selection) {
   sets[idx] = result
   dirty.add(idx)
   changeScene(idx, selection)
-  $('tip').textContent = '有未另存的修改 · 请从「工作文件」保存当前工作的 HTML 或 JSON。'
+  $('tip').textContent = '有未另存的修改 · 请从「项目文件」保存当前项目的 HTML 或 JSON。'
   toast('已更新至第 ' + doc.revision + ' 版，刷新前请另存。')
   return true
 }
@@ -501,6 +498,8 @@ const checked = (id) => [...$(id).querySelectorAll('input:checked')].map((x) => 
 const editable = {
   taskName: 'name',
   owner: 'owner',
+  base: 'base',
+  verify: 'verify',
   due: 'due',
   criteria: 'criteria',
   proof: 'proof',
@@ -516,6 +515,7 @@ function edit(add) {
   const n = add ? { state: 'todo', needs: [] } : item(chosen)
   $('editTitle').textContent = add ? '新增事项' : '更新事项 · ' + chosen
   for (const [id, k] of Object.entries(editable)) $(id).value = n[k] || ''
+  $('writes').value = (n.writes || []).join('\n')
   $('state').innerHTML = Object.entries(states)
     .map(([k, v]) => option(k, v))
     .join('')
@@ -532,7 +532,7 @@ function edit(add) {
   )
   $('constraint').textContent = add
     ? '未确认分工时选择「待接手」。'
-    : '受阻由前置自动判断，不能直接跳过。完成时请填写实际结果。'
+    : '受阻由前置自动判断，不能直接跳过。完成时请填写测试结果。'
   $('effect').textContent = impacts.length ? '更改要求或已完成的结果可能影响 ' + names(impacts) + '。' : ''
   openDialog('editDialog')
 }
@@ -546,6 +546,10 @@ $('editForm').onsubmit = (e) => {
       id = 'T' + k
     }
     const n = { ...(adding ? {} : item(id)), id, state: $('state').value, needs: checked('needs') }
+    n.writes = $('writes')
+      .value.split('\n')
+      .map((v) => v.trim())
+      .filter(Boolean)
     for (const [field, key] of Object.entries(editable)) n[key] = $(field).value.trim()
     if (
       n.state === 'done' &&
@@ -554,7 +558,7 @@ $('editForm').onsubmit = (e) => {
       n.proof === item(id).proof &&
       !$('ack').checked
     )
-      throw Error('请补充本次完成结果或核对依据。')
+      throw Error('请补充本次完成结果或验证结果。')
     const draft = {
       ...doc,
       items: adding ? [...doc.items, n] : doc.items.map((old) => (old.id === id ? n : old)),
@@ -575,7 +579,7 @@ $('editForm').onsubmit = (e) => {
 }
 function goal(create) {
   creating = create
-  $('goalTitle').textContent = create ? '新建工作' : '编辑工作目标'
+  $('goalTitle').textContent = create ? '新建项目' : '编辑需求'
   $('projectName').value = create ? '' : doc.title
   $('purposeInput').value = create ? '' : doc.purpose
   $('place').value = create ? '' : doc.place
@@ -597,7 +601,7 @@ $('goalForm').onsubmit = (e) => {
       const i = sets.push(Relay.read({ ...raw, items: [] })) - 1
       dirty.add(i)
       changeScene(i)
-      toast('已新建工作，请添加事项。')
+      toast('已新建项目，请添加事项。')
     } else mutate({ ...doc, ...raw }, { reason: $('why').value, scope: checked('affected') }, chosen)
     $('goalDialog').close()
   } catch (err) {
@@ -626,10 +630,10 @@ function download(type) {
     $('scenes').options[idx].textContent = doc.title + ' · 第 ' + doc.revision + ' 版'
   }
   $('tip').textContent = dirty.size
-    ? '还有未另存的工作，请切换到对应工作保存。'
+    ? '还有未另存的项目，请切换到对应项目保存。'
     : '离线文件 · 每次修改后请重新另存 HTML 或 JSON。'
   $('panelDialog').close()
-  toast('正在导出当前工作，请核对下载文件。')
+  toast('正在导出当前项目，请核对下载文件。')
 }
 function panel(title, body) {
   $('panelTitle').textContent = title
@@ -649,10 +653,10 @@ function action(id, title, desc) {
 }
 $('files').onclick = () => {
   panel(
-    '工作文件',
-    action('create', '新建工作', '从空白开始，现有工作保留在本页。') +
-      action('load', '导入 JSON', '加载为另一份工作，不覆盖当前记录。') +
-      '<p class="smallnote">只导出当前工作，包含所有角色与版本记录。共享前请核对历史内容。</p>' +
+    '项目文件',
+    action('create', '新建项目', '从空白开始，已有项目保留在本页。') +
+      action('load', '导入 JSON', '加载为另一个项目，不覆盖当前记录。') +
+      '<p class="smallnote">只导出当前项目，包含所有角色与版本记录。共享前请核对历史内容。</p>' +
       action('save', '另存 HTML', '保留离线图谱与全部记录，可继续编辑。') +
       action('json', '导出 JSON', '交给 AI 接续或带到另一台设备。') +
       action('md', '导出 Markdown', '生成含任务、交接、巡检与历史摘要的文档。'),
@@ -672,7 +676,7 @@ $('import').onchange = async (e) => {
     const index = sets.push(plan) - 1
     $('panelDialog').close()
     changeScene(index)
-    toast('已导入，原工作仍可从标题切换。')
+    toast('已导入，原项目仍可从标题切换。')
   } catch (err) {
     showError('panelDialog', err)
   } finally {
@@ -686,20 +690,20 @@ $('audit').onclick = () => {
     '自动巡检 · ' + g.issues.length + ' 条提醒',
     '<p class="smallnote">按 ' +
       g.asOf +
-      ' 核对全部事项。检查负责人、接手、依据、同名事项、依赖和日期。仅完整日期参与逾期判断。</p>' +
+      ' 核对全部事项。检查文件归属、接单、证据、重复任务、依赖和日期。仅完整日期参与逾期判断。</p>' +
       (g.issues
         .map(
           (e) =>
             '<button class="issue" data-issue="' +
             E(e.id) +
             '"><strong>' +
-            E(e.id ? item(e.id).name : '工作信息') +
+            E(e.id ? item(e.id).name : '项目信息') +
             '</strong><span>' +
             E(e.message) +
             '</span></button>',
         )
-        .join('') || '<div class="glow">规则检查未发现提醒。成果仍需按实际条件复核。</div>') +
-      '<p class="smallnote">等待满 7 天且有更新日期时提醒跟进。系统不会代替任何人认领、审批或发送。</p>',
+        .join('') || '<div class="glow">规则检查未发现提醒。仍需检查代码和测试。</div>') +
+      '<p class="smallnote">等待满 7 天且有更新日期时提醒跟进。巡检只比对登记的文件路径，不会锁定 Git 工作区。</p>',
   )
   for (const b of document.querySelectorAll('[data-issue]'))
     b.onclick = () => {
@@ -730,11 +734,14 @@ $('history').onclick = () => {
           needs: '前置',
           state: '进度',
           owner: '负责人',
+          base: '代码基线',
+          writes: '独占文件',
+          verify: '验证命令',
           due: '时间',
           criteria: '完成条件',
           next: '下一步',
           proof: '依据',
-          output: '成果位置',
+          output: '改动与产物',
           reviewer: '复核人',
           review: '复核意见',
           verdict: '复核结论',

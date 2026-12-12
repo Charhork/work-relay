@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "work-relay",
-  "version": "0.2.0",
-  "description": "把工作安排整理成可离线打开的关系图、任务清单与四行交接。按角色跟进依赖，复查变更和遗漏。"
+  "version": "0.3.0",
+  "description": "面向编码 Agent 的双对话协作。规划对话维护需求和验收条件，派发对话主动接单、协调文件归属、实现并验证代码。"
 }
